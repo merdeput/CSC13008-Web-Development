@@ -18,11 +18,27 @@ type AppOptions = {
   originalsBucket?: string;
   variantsBucket?: string;
   gallery?: GalleryRepository;
+  mediaBaseUrl?: string;
 };
 
 export function createApp(pool: Pick<Pool, "query">, options: AppOptions = {}) {
   const app = express();
   app.disable("x-powered-by");
+  app.get(/^\/api\/media\/(.+)$/, async (request, response) => {
+    const key = String(request.params[0]);
+    if (!options.mediaBaseUrl || !/^photos\/[a-f0-9-]{36}\/(?:variants|versions\/\d+)\/[a-f0-9-]{36}-\d+\.jpg$/i.test(key)) {
+      response.sendStatus(404);
+      return;
+    }
+    const bucket = options.variantsBucket ?? "photo-variants";
+    const url = `${options.mediaBaseUrl.replace(/\/$/, "")}/${encodeURIComponent(bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`;
+    try {
+      const upstream = await fetch(url, { headers: { "ngrok-skip-browser-warning": "true" }, redirect: "error", signal: AbortSignal.timeout(15000) });
+      if (!upstream.ok) { response.sendStatus(upstream.status === 404 ? 404 : 502); return; }
+      if (!upstream.headers.get("content-type")?.toLowerCase().startsWith("image/jpeg")) { response.sendStatus(502); return; }
+      response.type("image/jpeg").set("Cache-Control", "public, max-age=31536000, immutable").send(Buffer.from(await upstream.arrayBuffer()));
+    } catch { response.sendStatus(502); }
+  });
   app.use(express.json({ limit: "20kb" }));
   if (options.users) {
     app.use("/api", createSessionMiddleware(options.users));

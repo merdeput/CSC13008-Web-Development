@@ -4,7 +4,7 @@ import type { StorageAdapter, StoredObject } from "./adapter.js";
 export class SeaweedStorageAdapter implements StorageAdapter {
   private readonly client: S3Client;
 
-  constructor(endpoint: string, private readonly publicUrl: string, region: string, accessKey: string, secretKey: string, private readonly variantsBucket: string) {
+  constructor(endpoint: string, _publicUrl: string, region: string, accessKey: string, secretKey: string, private readonly variantsBucket: string) {
     this.client = new S3Client({ endpoint, region, forcePathStyle: true, credentials: { accessKeyId: accessKey, secretAccessKey: secretKey } });
   }
 
@@ -29,6 +29,6 @@ export class SeaweedStorageAdapter implements StorageAdapter {
 
   getUrl(bucket: string, key: string): string {
     if (bucket !== this.variantsBucket) throw new Error("Original image URLs are private.");
-    return `${this.publicUrl.replace(/\/$/, "")}/${encodeURIComponent(bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`;
+    return `/api/media/${key.split("/").map(encodeURIComponent).join("/")}`;
   }
 }

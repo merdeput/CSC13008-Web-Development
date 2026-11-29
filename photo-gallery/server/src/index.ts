@@ -33,6 +33,7 @@ const app = createApp(pool, {
   secureCookies: process.env.NODE_ENV === "production",
   originalsBucket: config.originalsBucket,
   variantsBucket: config.variantsBucket,
+  mediaBaseUrl: config.storageBackend === "seaweedfs" ? config.seaweed?.publicUrl : undefined,
   gallery,
 });
 const cleanupWorker = new CleanupWorker(repository, storage);

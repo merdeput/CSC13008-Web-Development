@@ -17,3 +17,18 @@ describe("GET /api/health", () => {
     expect(response.text).not.toContain("private connection string");
   });
 });
+
+describe("GET /api/media", () => {
+  it("fetches only variants with the ngrok header and serves JPEG bytes", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(Buffer.from("jpeg"), { headers: { "content-type": "image/jpeg" } }));
+    try {
+      const app = createApp({ query: vi.fn() } as never, { mediaBaseUrl: "https://media.example", variantsBucket: "variants" });
+      const key = "photos/4f28cd04-7f81-473f-bd78-4642814958da/variants/5ce34b24-6c5b-43bb-996f-05365a1b700c-320.jpg";
+      const result = await request(app).get(`/api/media/${key}`);
+      expect(result.status).toBe(200);
+      expect(result.headers["content-type"]).toMatch(/image\/jpeg/);
+      expect(fetchMock).toHaveBeenCalledWith(`https://media.example/variants/${key}`, expect.objectContaining({ headers: { "ngrok-skip-browser-warning": "true" } }));
+      expect((await request(app).get("/api/media/photo-originals/secret.jpg")).status).toBe(404);
+    } finally { fetchMock.mockRestore(); }
+  });
+});

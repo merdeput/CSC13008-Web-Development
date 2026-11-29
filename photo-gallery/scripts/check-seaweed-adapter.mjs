@@ -8,7 +8,7 @@ const adapter = new SeaweedStorageAdapter(process.env.SEAWEED_S3_ENDPOINT, proce
 const key = `checks/${randomUUID()}.txt`;
 try {
   await adapter.put({ bucket: variantBucket, key, bytes: Buffer.from("SeaweedFS adapter check"), contentType: "text/plain", cacheControl: "31536000" });
-  const response = await fetch(adapter.getUrl(variantBucket, key));
+  const response = await fetch(`${process.env.SEAWEED_PUBLIC_URL.replace(/\/$/, "")}/${encodeURIComponent(variantBucket)}/${key}`, { headers: { "ngrok-skip-browser-warning": "true" } });
   if (!response.ok || response.headers.get("content-type") !== "text/plain" || !response.headers.get("cache-control")?.includes("31536000")) {
     throw new Error(`Variant delivery failed: HTTP ${response.status}, type=${response.headers.get("content-type")}, cache=${response.headers.get("cache-control")}`);
   }
