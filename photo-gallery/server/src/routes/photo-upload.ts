@@ -191,6 +191,7 @@ export function createPhotoUploadRouter(options: UploadOptions) {
       const photoId = randomUUID();
       let rowCreated = false;
       let phase: "database" | "image" | "storage" = "image";
+      let attemptedBucket: string | undefined;
       try {
         if (file.oversized) throw new ImageInputError("FILE_TOO_LARGE", "The file exceeds the 6 MB limit.");
         const processed = await processImage(file.buffer);
@@ -230,15 +231,18 @@ export function createPhotoUploadRouter(options: UploadOptions) {
         });
         rowCreated = true;
         phase = "storage";
+        const originalBucket = options.originalsBucket ?? "photo-originals";
+        attemptedBucket = originalBucket;
         await options.storage.put({
-          bucket: options.originalsBucket ?? "photo-originals",
+          bucket: originalBucket,
           key: originalKey,
           bytes: file.buffer,
           contentType: processed.mimeType,
           cacheControl: "3600",
         });
-        await options.repository.markObjectUploaded(options.originalsBucket ?? "photo-originals", originalKey);
+        await options.repository.markObjectUploaded(originalBucket, originalKey);
         for (const object of variantUploads) {
+          attemptedBucket = object.bucket;
           await options.storage.put(object);
           await options.repository.markObjectUploaded(object.bucket, object.key);
         }
@@ -268,6 +272,17 @@ export function createPhotoUploadRouter(options: UploadOptions) {
         }
         const imageError = error instanceof ImageInputError;
         const unavailable = error instanceof StorageUnavailableError;
+        if (phase === "storage" && !imageError && !unavailable) {
+          const details = error && typeof error === "object" ? error as { name?: unknown; code?: unknown; Code?: unknown; $metadata?: { httpStatusCode?: unknown }; cause?: unknown } : {};
+          const cause = details.cause && typeof details.cause === "object" ? details.cause as { code?: unknown; Code?: unknown } : {};
+          const errorCode = [details.Code, details.code, cause.Code, cause.code].find((value): value is string => typeof value === "string");
+          console.error("Photo storage write failed", {
+            bucket: attemptedBucket ?? "unknown",
+            errorName: typeof details.name === "string" ? details.name : "UnknownError",
+            errorCode: errorCode ?? "unknown",
+            httpStatus: typeof details.$metadata?.httpStatusCode === "number" ? details.$metadata.httpStatusCode : undefined,
+          });
+        }
         const code = imageError ? error.code : unavailable ? "STORAGE_UNAVAILABLE" : phase === "database" ? "DATABASE_WRITE_FAILED" : "STORAGE_UPLOAD_FAILED";
         const message = imageError ? error.message : unavailable ? "Storage is not configured yet." : phase === "database" ? "Photo metadata could not be saved." : "The image could not be stored.";
         results.push({ fileIndex, originalName: file.originalname, status: "failed" as const, error: { code, message, fileIndex, retryable: !imageError } });

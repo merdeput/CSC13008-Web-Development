@@ -17,7 +17,7 @@ export class GalleryRepository {
     const regions = params.getAll("region").slice(0, 20);
     const countries = params.getAll("country").slice(0, 50);
     const species = params.getAll("species").slice(0, 30);
-    const sharedIds = [...params.getAll("photos").flatMap((value) => value.split(",")), ...params.getAll("photo")]
+    const photoIds = params.getAll("photo")
       .filter((value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)).slice(0, 100);
     const query = params.get("q")?.trim().slice(0, 100);
     const conditions: Record<string, unknown>[] = [];
@@ -31,7 +31,7 @@ export class GalleryRepository {
     if (regions.length) conditions.push({ locationRegion: { in: regions } });
     if (countries.length) conditions.push({ locationCountry: { in: countries } });
     if (species.length) conditions.push({ OR: species.map((value) => ({ OR: [{ speciesCommon: { equals: value, mode: "insensitive" as const } }, { speciesLatin: { equals: value, mode: "insensitive" as const } }] })) });
-    if (sharedIds.length) conditions.push({ id: { in: sharedIds } });
+    if (photoIds.length) conditions.push({ id: { in: photoIds } });
     if (query) conditions.push({ OR: [
       { title: { contains: query, mode: "insensitive" as const } },
       { caption: { contains: query, mode: "insensitive" as const } },
