@@ -1,0 +1,19 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440" fill="none" stroke="#ad8154" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+ <!-- Curious cat -->
+ <g transform="translate(45 40) rotate(-12 30 30)"><path d="M5 26 7 5l17 12a35 35 0 0 1 22 0L62 5l3 23c4 24-9 36-30 36S0 51 5 26Z"/><path d="m13 21 1-6 6 5m30 0 6-5 1 7M20 34l5 2m20 0 5-2m-20 9 5 4 5-4m-5 4v5m0 0c-5 4-9 0-9 0m9 0c5 4 9 0 9 0M0 37l14 3M-2 48l16-3m42-5 15-3m-15 8 16 3"/></g>
+ <!-- Yarn -->
+ <g transform="translate(260 30) rotate(12)"><circle cx="20" cy="20" r="19"/><path d="M8 6c18 6 24 15 22 31M2 15c13-1 27 9 31 17M10 36c0-11 9-25 22-29M21 1C13 12 9 22 8 32m27-6c17 2 1 20 17 20s7-13 21-10"/></g>
+ <!-- Paw trail -->
+ <g transform="translate(170 130) rotate(25)"><path d="M-10 10c-8 10-5 18 3 17 5-2 8-2 13 0 9 1 12-7 4-17-6-8-14-8-20 0Z"/><ellipse cx="-14" cy="0" rx="4" ry="6"/><ellipse cx="-5" cy="-7" rx="4" ry="6"/><ellipse cx="5" cy="-7" rx="4" ry="6"/><ellipse cx="14" cy="0" rx="4" ry="6"/></g>
+ <g transform="translate(215 195) rotate(15) scale(.7)"><path d="M-10 10c-8 10-5 18 3 17 5-2 8-2 13 0 9 1 12-7 4-17-6-8-14-8-20 0Z"/><ellipse cx="-14" cy="0" rx="4" ry="6"/><ellipse cx="-5" cy="-7" rx="4" ry="6"/><ellipse cx="5" cy="-7" rx="4" ry="6"/><ellipse cx="14" cy="0" rx="4" ry="6"/></g>
+ <!-- Sleeping cat and curled tail -->
+ <g transform="translate(325 200) rotate(8)"><path d="M8 39c-4-26 14-38 34-34 21 4 32 19 25 38M6 29 6 13l12 8 12-7 4 17c3 13-5 22-16 22S1 43 6 29Z"/><path d="m10 33 5 2m7 0 5-2m-11 8 3 2 3-2m12 9h24c18 0 25-16 14-22-10-5-17 7-8 11m-30 3c7-9 20-6 19 5M45-8h7l-7 7h7m9-20h5l-5 5h5"/></g>
+ <!-- Fish toy -->
+ <g transform="translate(70 290) rotate(-25)"><path d="M0 15c16-21 38-16 48 0-10 16-32 21-48 0Zm48 0 16-12v24Z"/><circle cx="12" cy="13" r="1"/><path d="m24 5 5 10-5 10"/></g>
+ <!-- A small box cat -->
+ <g transform="translate(255 340) rotate(-8)"><path d="M4 24h54l-5 37H9Zm2 0L0 13l26 4 5 7m25 0 7-11-24 4-8 7M13 17V0l12 8 14-1 12-8v18M24 13h1m12 0h1"/></g>
+ <!-- Stars and little hearts -->
+ <path d="m400 50 3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm-370 150 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm130 160 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
+ <path d="M389 367c-10-11-20 2 0 13 20-11 10-24 0-13ZM148 46c-6-7-13 1 0 9 13-8 6-16 0-9Z"/>
+ <circle cx="112" cy="184" r="2"/><circle cx="327" cy="126" r="2"/><circle cx="438" cy="325" r="2"/><path d="m200 282 4 4m0-4-4 4m236-154 4 4m0-4-4 4"/>
+</svg>
