@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+model Room {
+  id String @id
+  name String @unique
+  messages Message[]
+}
+model Message {
+  id String @id @default(uuid()) @db.Uuid
+  sequence BigInt @unique @default(autoincrement())
+  roomId String
+  room Room @relation(fields: [roomId], references: [id])
+  sender String
+  html String
+  format String @default("html")
+  version Int @default(1)
+  clientKey String @unique
+  image Image?
+  createdAt DateTime @default(now())
+  @@index([roomId, sequence])
+}
+model Image {
+  id String @id @default(uuid()) @db.Uuid
+  key String @unique
+  status String @default("pending")
+  createdAt DateTime @default(now())
+  messageId String? @unique @db.Uuid
+  message Message? @relation(fields: [messageId], references: [id])
+  @@index([status, createdAt])
+}

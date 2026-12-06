@@ -137,18 +137,18 @@ export function UploadPage({ csrfToken, authenticated, onSignIn }: { csrfToken?:
             <label className="wide-field">Caption<textarea rows={2} maxLength={1000} value={draft.caption} onChange={(event) => updateDraft(index, "caption", event.target.value)} /></label>
             <label className="wide-field">Story / description<textarea rows={3} maxLength={4000} value={draft.story} onChange={(event) => updateDraft(index, "story", event.target.value)} /></label>
           </div></div>
-          <div className="upload-metadata-group"><h3>Place and species</h3><div className="field-grid">
+          <details className="upload-metadata-group upload-metadata-disclosure"><summary>Place and species</summary><div className="field-grid">
             <label className="wide-field">Location name<input maxLength={160} value={draft.locationName} onChange={(event) => updateDraft(index, "locationName", event.target.value)} /></label>
             <label>Continent<input maxLength={80} value={draft.locationContinent} onChange={(event) => updateDraft(index, "locationContinent", event.target.value)} /></label>
             <label>Region<input maxLength={120} value={draft.locationRegion} onChange={(event) => updateDraft(index, "locationRegion", event.target.value)} /></label>
             <label className="wide-field">Country<input maxLength={100} value={draft.locationCountry} onChange={(event) => updateDraft(index, "locationCountry", event.target.value)} /></label>
             <label>Common species name<input maxLength={160} value={draft.speciesCommon} onChange={(event) => updateDraft(index, "speciesCommon", event.target.value)} /></label>
             <label>Scientific species name<input maxLength={180} value={draft.speciesLatin} onChange={(event) => updateDraft(index, "speciesLatin", event.target.value)} /></label>
-          </div></div>
-          <div className="upload-metadata-group"><h3>Awards</h3><div className="field-grid">
+          </div></details>
+          <details className="upload-metadata-group upload-metadata-disclosure"><summary>Awards</summary><div className="field-grid">
             <label>Competition<input maxLength={160} value={draft.competition} onChange={(event) => updateDraft(index, "competition", event.target.value)} /></label>
             <label>Award<input maxLength={160} value={draft.award} onChange={(event) => updateDraft(index, "award", event.target.value)} /></label>
-          </div></div>
+          </div></details>
         </fieldset>)}
         {drafts.length > 0 && <button className="submit-button" type="submit" disabled={busy}>{busy ? "Uploading…" : `Upload ${drafts.length} ${drafts.length === 1 ? "photo" : "photos"}`}</button>}
       </form>

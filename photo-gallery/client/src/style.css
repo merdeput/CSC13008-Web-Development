@@ -197,6 +197,12 @@ button,a{transition:transform 260ms cubic-bezier(.22,1,.36,1),opacity 260ms ease
 .upload-metadata-group h3{margin:0 0 14px;color:var(--text);font:400 18px 'Playfair Display',serif}
 .upload-metadata-group+.upload-metadata-group{margin-top:22px}
 .upload-metadata-group .field-grid{gap:16px}
+.upload-metadata-disclosure summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none;color:var(--text);font:400 18px 'Playfair Display',serif}
+.upload-metadata-disclosure summary::-webkit-details-marker{display:none}
+.upload-metadata-disclosure summary::after{content:'+';color:var(--muted);font:400 24px/1 'DM Sans',sans-serif}
+.upload-metadata-disclosure[open] summary::after{content:'−'}
+.upload-metadata-disclosure[open] .field-grid{margin-top:16px}
+.upload-metadata-disclosure summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .upload-screen .permission-check{padding-top:12px;border-top:1px solid var(--line);line-height:1.5}
 .upload-results a{margin-left:8px;color:var(--accent)}
 .upload-auth-error{margin:0 0 20px;padding:12px 14px;border:1px solid var(--line);color:var(--muted);font-size:11px}
@@ -406,10 +412,12 @@ button,a{transition:transform 260ms cubic-bezier(.22,1,.36,1),opacity 260ms ease
 .lightbox-image-attribution{position:absolute;z-index:2;bottom:13px;left:50%;display:flex;align-items:center;gap:5px;color:#81755e;font:8px/1.2 'DM Mono',monospace;letter-spacing:.1em;white-space:nowrap;transform:translateX(-50%)}
 .lightbox-image-attribution svg{display:block;width:13px;height:13px;fill:currentColor}
 .lightbox-info{padding:clamp(42px,6vw,78px) clamp(28px,4.8vw,66px) 54px;border:1px solid rgba(103,83,54,.17);border-radius:2px 4px 2px 3px;box-shadow:inset 10px 0 18px rgba(74,58,35,.035)}
+/* Warm parchment with scattered fibers and soft tea-stained edges. */
+.lightbox-image,.lightbox-info{background-color:#e9dec7;background-image:url('/textures/parchment.svg'),radial-gradient(ellipse at 13% 14%,rgba(168,113,58,.18),transparent 37%),radial-gradient(ellipse at 86% 79%,rgba(160,111,57,.14),transparent 40%),radial-gradient(ellipse at 66% 32%,rgba(255,253,239,.52),transparent 42%),linear-gradient(112deg,#e6d6b8,#f4ebd8 45%,#e8d9bc);background-size:400px 400px,100% 100%,100% 100%,100% 100%,100% 100%}
 .lightbox-copy{position:relative;z-index:1;transform:rotate(.45deg);transform-origin:center top}
 .lightbox-info:before{border-style:dashed;border-radius:2px 4px 3px 2px}
 .lightbox-page-doodle{z-index:2}
-.lightbox-book:after{position:absolute;z-index:5;top:0;bottom:0;left:50%;width:24px;background:linear-gradient(90deg,rgba(61,45,25,.2),rgba(255,255,255,.38) 42%,rgba(255,255,255,.17) 58%,rgba(61,45,25,.16));content:"";transform:translateX(-50%);pointer-events:none}
+.lightbox-book:after{position:absolute;z-index:5;top:0;bottom:0;left:50%;width:32px;background:linear-gradient(90deg,transparent,rgba(79,52,29,.12) 18%,rgba(70,44,23,.3) 42%,rgba(255,248,226,.48) 51%,rgba(94,64,36,.19) 64%,transparent);content:"";transform:translateX(-50%);pointer-events:none}
 .lightbox-kept-photo{position:absolute;z-index:1;top:0;left:0;width:50%;height:100%;pointer-events:none}
 .lightbox-kept-info{position:absolute;z-index:1;top:0;right:0;width:50%;height:100%;pointer-events:none}
 .lightbox-page-turn{position:absolute;z-index:3;top:0;left:50%;width:50%;height:100%;overflow:visible;transform-style:preserve-3d;transform-origin:left center;backface-visibility:hidden;pointer-events:none;will-change:transform,box-shadow}
@@ -492,6 +500,13 @@ button,a{transition:transform 260ms cubic-bezier(.22,1,.36,1),opacity 260ms ease
 /* Hand-drawn controls and a small landscape around the scrapbook. */
 .lightbox-dialog{overflow:visible}
 .lightbox-book{z-index:2;border:1px solid rgba(91,74,48,.7);border-radius:3px;outline:1px solid rgba(229,214,180,.78);outline-offset:4px}
+.lightbox-book{box-shadow:0 0 0 3px #c2ae88,0 0 0 5px #70503e,0 3px 0 8px #e1d0ab,0 5px 0 11px #624038,0 32px 100px rgba(0,0,0,.48)}
+.lightbox-book:before{position:absolute;z-index:-1;inset:-11px -12px -14px;border:1px solid #563a2b;border-radius:7px 5px 8px 6px;background:repeating-linear-gradient(172deg,rgba(255,224,174,.06) 0 1px,transparent 1px 5px),radial-gradient(ellipse at 25% 20%,#987151,#654132 70%,#4e3027);box-shadow:inset 0 0 0 2px rgba(222,184,125,.24),inset 0 0 12px rgba(25,13,8,.5),0 8px 15px rgba(0,0,0,.28);content:"";pointer-events:none}
+.lightbox-image,.lightbox-info{box-shadow:inset 0 0 28px rgba(119,78,40,.14),inset 0 0 5px rgba(107,72,40,.15)}
+.lightbox-image{box-shadow:inset -18px 0 24px rgba(83,60,37,.1),inset 0 0 28px rgba(119,78,40,.14)}
+.lightbox-info{box-shadow:inset 18px 0 24px rgba(83,60,37,.09),inset 0 0 28px rgba(119,78,40,.14)}
+.lightbox-info .lightbox-actions .outline-button{background:#f4eddd}
+.lightbox-info .lightbox-actions .outline-button:hover{background:#e9ddc8}
 .lightbox-book-doodles{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:hidden;color:#3f7249;opacity:.66;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(64,91,59,.12))}
 .lightbox-scene-stroke{fill:none;stroke:currentColor}
 .lightbox-left-doodle{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:hidden;color:#3f7249;opacity:.68;pointer-events:none}
