@@ -1,0 +1,5 @@
+{
+  "name":"cohort-student-list-ssr","version":"1.0.0","private":true,"type":"module",
+  "scripts":{"dev":"node server.js","build":"vite build && vite build --config vite.ssr.config.js","start":"cross-env NODE_ENV=production node server.js"},
+  "dependencies":{"@vitejs/plugin-react":"latest","cross-env":"^7.0.3","express":"^4.21.2","motion":"^12.23.24","react":"latest","react-dom":"latest","vite":"latest"}
+}

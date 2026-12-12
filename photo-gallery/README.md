@@ -22,7 +22,7 @@ React + Express gallery with Supabase Postgres for metadata and SeaweedFS for im
 
 The local media URL is `http://127.0.0.1:8333`; it works only on the same computer. Deployment needs a persistent SeaweedFS host and HTTPS media URL. Bucket administration credentials live in ignored `seaweedfs/admin.env`, separate from the app's `.env`. Back up the `photo-gallery_seaweed-data` Docker volume, `seaweedfs/s3.json`, and `seaweedfs/admin.env` before removing Supabase Storage copies. Restore into a fresh volume and re-run the access and checksum audits. The migration plan is in [SEAWEEDFS_PLAN.md](SEAWEEDFS_PLAN.md).
 
-SeaweedFS variant images are delivered through `/api/media/` on the application server. The server fetches JPEG variants from `SEAWEED_PUBLIC_URL` with ngrok's browser-warning bypass header; configure this URL to be reachable from each application server. The frontend and `/api` must share an origin (the development Vite proxy provides this). Originals are never served by this route.
+SeaweedFS variant images are delivered through `/api/media/` on the application server. The server reads JPEG variants using the configured S3 endpoint and credentials, so it does not depend on the public media URL being reachable. The frontend and `/api` must share an origin (the development Vite proxy provides this). Originals are never served by this route.
 
 ## Accounts and shared board
 

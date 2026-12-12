@@ -26,7 +26,7 @@ export default function TeamBoard({ teams, students, locked, swapping, animating
               </motion.article>;
             })}
           </AnimatePresence>
-          {team.length === 0 && <p className="empty-team">No unlocked students assigned. Drop a student here.</p>}
+          <div className="team-drop-area">Drop here to move</div>
         </div>
       </motion.article>)}
     </div>

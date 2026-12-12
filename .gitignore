@@ -9,3 +9,4 @@ node_modules/
 !.env.example
 restaurant-site/generated/
 restaurant-site/.prisma/
+docs/
