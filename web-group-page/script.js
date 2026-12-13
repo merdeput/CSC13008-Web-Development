@@ -1,53 +1,49 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const savedTheme = localStorage.getItem('northstar-theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const setTheme = (dark) => {
-    document.body.classList.toggle('dark-mode', dark);
-    document.querySelectorAll('.theme-toggle').forEach((button) => {
-      button.setAttribute('aria-pressed', String(dark));
-      button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-      button.textContent = dark ? '☀' : '☾';
-    });
+  document.documentElement.classList.add('js');
+
+  if (location.hash === '#members') location.hash = '#people';
+  if (location.hash === '#work') location.hash = '#focus';
+
+  const menuButton = document.querySelector('.menu-button');
+  const navigation = document.querySelector('.rail-navigation');
+
+  const closeMenu = () => {
+    if (!menuButton || !navigation) return;
+    navigation.classList.remove('is-open');
+    menuButton.setAttribute('aria-expanded', 'false');
+    menuButton.querySelector('.menu-label').textContent = 'Menu';
   };
-  setTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
 
-  document.querySelectorAll('.site-header').forEach((header) => {
-    const themeToggle = document.createElement('button');
-    themeToggle.className = 'theme-toggle';
-    themeToggle.type = 'button';
-    header.append(themeToggle);
-    themeToggle.addEventListener('click', () => {
-      const dark = !document.body.classList.contains('dark-mode');
-      localStorage.setItem('northstar-theme', dark ? 'dark' : 'light');
-      setTheme(dark);
+  if (menuButton && navigation) {
+    menuButton.addEventListener('click', () => {
+      const open = !navigation.classList.contains('is-open');
+      navigation.classList.toggle('is-open', open);
+      menuButton.setAttribute('aria-expanded', String(open));
+      menuButton.querySelector('.menu-label').textContent = open ? 'Close' : 'Menu';
     });
-    setTheme(document.body.classList.contains('dark-mode'));
-  });
 
-  const toggle = document.querySelector('.nav-toggle');
-  const nav = document.querySelector('.site-nav');
-  if (toggle && nav) {
-    toggle.addEventListener('click', () => {
-      const open = nav.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', String(open));
+    navigation.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      closeMenu();
+      menuButton.focus();
     });
-    nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
-      nav.classList.remove('is-open');
-      toggle.setAttribute('aria-expanded', 'false');
-    }));
   }
 
-  document.querySelectorAll('a[href^="#"]').forEach((link) => link.addEventListener('click', (event) => {
-    const target = document.querySelector(link.getAttribute('href'));
-    if (target) { event.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  }));
+  const sectionLinks = [...document.querySelectorAll('.rail-navigation a[href^="#"]')];
+  const observedSections = sectionLinks
+    .map((link) => document.querySelector(link.getAttribute('href')))
+    .filter(Boolean);
 
-  document.querySelectorAll('.member-card').forEach((card) => {
-    const button = card.querySelector('.details-toggle');
-    const closeOthers = () => document.querySelectorAll('.member-card.is-open').forEach((other) => {
-      if (other !== card) { other.classList.remove('is-open'); other.querySelector('.details-toggle')?.setAttribute('aria-expanded', 'false'); }
-    });
-    const setOpen = (open) => { card.classList.toggle('is-open', open); button?.setAttribute('aria-expanded', String(open)); };
-    button?.addEventListener('click', () => { const next = !card.classList.contains('is-open'); if (next) closeOthers(); setOpen(next); });
-  });
+  if ('IntersectionObserver' in window && observedSections.length) {
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        sectionLinks.forEach((link) => {
+          link.classList.toggle('is-active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+    observedSections.forEach((section) => sectionObserver.observe(section));
+  }
 });

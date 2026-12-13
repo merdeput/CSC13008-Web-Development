@@ -1,0 +1,15 @@
+.env
+.git
+.gitignore
+AUTHORIZATION.md
+client/AUTHENTICATION-EVIDENCE.md
+client/AUTHENTICATION.md
+client/dist
+client/node_modules
+node_modules
+presentation.html
+scripts
+search-audit
+tests
+client/tests
+npm-debug.log*

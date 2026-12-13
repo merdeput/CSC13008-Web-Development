@@ -1,0 +1,70 @@
+name: csc13008-web-apps
+
+services:
+  group-page:
+    build:
+      context: ./web-group-page
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./web-group-page:/srv
+      - ./web-group-page/Caddyfile:/etc/caddy/Caddyfile:ro
+    restart: unless-stopped
+
+  restaurant-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: restaurant
+      POSTGRES_USER: restaurant
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-restaurant-dev-password}
+    volumes:
+      - restaurant-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U restaurant -d restaurant"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  restaurant-migrate:
+    build:
+      context: .
+      dockerfile: restaurant-rest-spa/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://restaurant:${POSTGRES_PASSWORD:-restaurant-dev-password}@restaurant-db:5432/restaurant?schema=public&sslmode=disable
+      DIRECT_URL: postgresql://restaurant:${POSTGRES_PASSWORD:-restaurant-dev-password}@restaurant-db:5432/restaurant?schema=public&sslmode=disable
+    depends_on:
+      restaurant-db:
+        condition: service_healthy
+    restart: "no"
+
+  restaurant-spa:
+    build:
+      context: .
+      dockerfile: restaurant-rest-spa/Dockerfile
+      target: runtime
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      CLIENT_ORIGIN: http://localhost:${RESTAURANT_PORT:-3001}
+      PUBLIC_BASE_URL: http://localhost:${RESTAURANT_PORT:-3001}
+      TRUST_PROXY: "false"
+      DATABASE_URL: postgresql://restaurant:${POSTGRES_PASSWORD:-restaurant-dev-password}@restaurant-db:5432/restaurant?schema=public&sslmode=disable
+      JWT_ISSUER: http://localhost:${RESTAURANT_PORT:-3001}
+      JWT_AUDIENCE: http://localhost:${RESTAURANT_PORT:-3001}/api
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-compose-local-jwt-signing-key-change-before-deployment}
+      CSRF_HMAC_SECRET: ${CSRF_HMAC_SECRET:-compose-local-csrf-hmac-secret-change-before-deployment}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA}
+      OTP_HMAC_SECRET: ${OTP_HMAC_SECRET:-compose-local-otp-hmac-secret-change-before-deployment}
+      LOGIN_COUNTER_HMAC_SECRET: ${LOGIN_COUNTER_HMAC_SECRET:-compose-local-login-counter-secret-change-before-deployment}
+      RECAPTCHA_ALLOWED_HOSTNAMES: localhost,127.0.0.1
+    ports:
+      - "${RESTAURANT_PORT:-3001}:3000"
+    depends_on:
+      restaurant-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  restaurant-db-data:

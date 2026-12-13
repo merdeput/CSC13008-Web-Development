@@ -10,3 +10,5 @@ node_modules/
 restaurant-site/generated/
 restaurant-site/.prisma/
 docs/
+.DS_Store
+migrations/

@@ -1,6 +1,14 @@
 :8081 {
   root * {$SITE_ROOT:.}
 
+  header {
+    Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Pragma "no-cache"
+    Expires "0"
+  }
+
+  redir /members.html /people.html 301
+
   file_server {
     hide .git
   }

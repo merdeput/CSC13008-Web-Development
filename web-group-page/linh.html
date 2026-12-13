@@ -1,8 +1,75 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Portfolio of Nguyen Phan Hung Linh, cybersecurity student."><title>Nguyen Phan Hung Linh — Northstar Collective</title><link rel="stylesheet" href="styles.css"><script src="script.js" defer></script></head>
-<body class="portfolio-page linh-page"><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">✦</span>Northstar<span>Collective</span></a><a class="back-link" href="index.html#members">← All members</a></header>
-<main id="main-content"><section class="personal-hero section-shell"><div><p class="eyebrow">Cybersecurity student · Northstar Collective</p><h1>Nguyen<br>Phan Hung <em>Linh.</em></h1><p class="lede">IT student specializing in cybersecurity, with hands-on experience in web-security challenges and practical full-stack projects.</p><a class="pill-link" href="https://linhnph05.github.io/" target="_blank" rel="noopener">View website ↗</a></div><img src="assets/linh.svg" alt="Minimal security shield illustration for Nguyen Phan Hung Linh"></section><section class="section-shell personal-intro"><p class="eyebrow">About me</p><h2>Curious about systems<br>and how to protect them.</h2><p>I enjoy exploring how software works beneath the surface, finding weaknesses in web applications, and turning that curiosity into more secure, dependable experiences. My work spans CTF problem-solving, backend development, and interactive Python projects.</p></section>
-<section class="section-shell personal-timeline"><div><p class="eyebrow">Education + achievements</p><h2>Learning security<br>by doing.</h2></div><ol><li><p class="timeline-date">2023 — Now</p><h3>BSc Information Technology · VNU-HCM University of Science</h3><p>Information Technology student with a cybersecurity specialization.</p></li><li><p class="timeline-date">2024</p><h3>Second prize · Cybersecurity Student Contest Vietnam</h3><p>Earned a Division A second prize in a national cybersecurity student competition.</p></li><li><p class="timeline-date">2024 — Now</p><h3>Dreamhack CTF participant</h3><p>Solving web-hacking CTF challenges and sharpening practical vulnerability-analysis skills.</p></li></ol></section>
-<section class="section-shell project-list"><p class="eyebrow">Selected work</p><article><span>01</span><div><h2>LockGuard</h2><p>An IoT dashboard for monitoring device data, built around MQTT and Firebase communication.</p></div><b>Node.js + React</b></article><article><span>02</span><div><h2>AI Search Game</h2><p>An interactive game demonstration of search algorithms, built to make algorithmic ideas easier to explore.</p></div><b>Python + Pygame</b></article><article><span>03</span><div><h2>Poker AI Game</h2><p>A poker game featuring both a smart bot and multiplayer play.</p></div><b>Pygame + OpenCV</b></article></section></main><footer class="site-footer"><a class="brand" href="index.html"><span class="brand-mark">✦</span>Northstar<span>Collective</span></a><a href="thong.html">Meet Thong →</a></footer>
-</body></html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b7a1ff">
+  <meta name="description" content="Portfolio of Nguyen Phan Hung Linh, cybersecurity student.">
+  <title>Nguyen Phan Hung Linh — Northstar Collective</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="newsletter-form-09/fonts/fredoka-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body class="profile-page profile-linh">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-rail">
+    <a class="rail-brand" href="index.html" aria-label="Northstar Collective home">
+      <span class="rail-symbol" aria-hidden="true">✦</span>
+      <span class="rail-name">Northstar<br>Collective</span>
+    </a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="rail-navigation">
+      <span class="menu-label">Menu</span>
+      <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
+    </button>
+    <nav id="rail-navigation" class="rail-navigation" aria-label="Primary navigation">
+      <a href="index.html#about"><span>01</span>About</a>
+      <a href="index.html#focus"><span>02</span>Focus</a>
+      <a class="is-active" href="people.html"><span>03</span>People</a>
+      <a href="contact.html"><span>04</span>Contact</a>
+    </nav>
+    <p class="rail-note">Profile<br>03 / 03</p>
+  </header>
+
+  <main id="main-content">
+    <section class="profile-opening">
+      <div class="profile-heading">
+        <p>Cybersecurity student · Northstar Collective</p>
+        <h1>Nguyen Phan<br>Hung <i>Linh.</i></h1>
+        <p>IT student specializing in cybersecurity, with hands-on experience in web-security challenges and practical full-stack projects.</p>
+        <a href="https://linhnph05.github.io/" target="_blank" rel="noopener">View website ↗</a>
+      </div>
+      <figure><img src="assets/linh.svg" width="640" height="720" fetchpriority="high" alt="Minimal security shield illustration for Nguyen Phan Hung Linh"><figcaption>Security / Web / Research</figcaption></figure>
+    </section>
+    <section class="profile-about">
+      <div class="section-index"><span>A</span><p>About me</p></div>
+      <h2>Curious about systems<br>and how to protect them.</h2>
+      <p>I enjoy exploring how software works beneath the surface, finding weaknesses in web applications, and turning that curiosity into more secure, dependable experiences. My work spans CTF problem-solving, backend development, and interactive Python projects.</p>
+    </section>
+    <section class="profile-history" aria-labelledby="history-title">
+      <header><p>B / Education + achievements</p><h2 id="history-title">Learning security<br>by doing.</h2></header>
+      <ol>
+        <li><time>2023 — Now</time><div><h3>BSc Information Technology · VNU-HCM University of Science</h3><p>Information Technology student with a cybersecurity specialization.</p></div></li>
+        <li><time>2024</time><div><h3>Second prize · Cybersecurity Student Contest Vietnam</h3><p>Earned a Division A second prize in a national cybersecurity student competition.</p></div></li>
+        <li><time>2024 — Now</time><div><h3>Dreamhack CTF participant</h3><p>Solving web-hacking CTF challenges and sharpening practical vulnerability-analysis skills.</p></div></li>
+      </ol>
+    </section>
+    <section class="profile-work" aria-labelledby="work-title">
+      <header><p>C / Selected work</p><h2 id="work-title">Curiosity made<br>practical.</h2></header>
+      <div class="work-list">
+        <article><span>01</span><div><h3>LockGuard</h3><p>An IoT dashboard for monitoring device data, built around MQTT and Firebase communication.</p></div><b>Node.js + React</b></article>
+        <article><span>02</span><div><h3>AI Search Game</h3><p>An interactive game demonstration of search algorithms, built to make algorithmic ideas easier to explore.</p></div><b>Python + Pygame</b></article>
+        <article><span>03</span><div><h3>Poker AI Game</h3><p>A poker game featuring both a smart bot and multiplayer play.</p></div><b>Pygame + OpenCV</b></article>
+      </div>
+    </section>
+    <nav class="next-profile" aria-label="Next member"><span>Next profile</span><a href="thong.html">Nguyen Cao Thong <b aria-hidden="true">→</b></a></nav>
+  </main>
+
+  <footer class="site-footer">
+    <p>Northstar Collective</p>
+    <p>Made with care, wherever we are.</p>
+    <a href="contact.html">Let’s connect →</a>
+  </footer>
+</body>
+</html>
