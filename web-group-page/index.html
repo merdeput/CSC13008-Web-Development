@@ -21,13 +21,15 @@
     </a>
     <button class="menu-button" type="button" aria-expanded="false" aria-controls="rail-navigation">
       <span class="menu-label">Menu</span>
-      <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
+      <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
     </button>
-    <nav id="rail-navigation" class="rail-navigation" aria-label="Primary navigation">
-      <a href="#about"><span>01</span>About</a>
-      <a href="#focus"><span>02</span>Focus</a>
-      <a href="#people"><span>03</span>People</a>
-      <a href="contact.html"><span>04</span>Contact</a>
+    <nav id="rail-navigation" class="rail-navigation" aria-label="Primary">
+      <ul>
+        <li><a href="#about"><span>01</span>About</a></li>
+        <li><a href="#focus"><span>02</span>Focus</a></li>
+        <li><a href="#people"><span>03</span>People</a></li>
+        <li><a href="contact.html"><span>04</span>Contact</a></li>
+      </ul>
     </nav>
     <p class="rail-note">HCM City<br>Viet Nam</p>
   </header>
@@ -49,7 +51,7 @@
       </div>
       <div class="signal-mark" aria-hidden="true">
         <span>Make space</span>
-        <b>✦</b>
+        <span class="signal-star">✦</span>
         <span>for good work.</span>
       </div>
     </section>
@@ -72,23 +74,29 @@
         <h2 id="focus-title">Built around<br>useful momentum.</h2>
         <p>We connect the decisions behind a product with the systems that make it work in practice.</p>
       </header>
-      <div class="capability-ledger">
-        <article>
-          <span class="ledger-number">01</span>
-          <h3>Product decisions</h3>
-          <p>Finding user risks, defining priorities, and choosing a focused first version.</p>
-        </article>
-        <article>
-          <span class="ledger-number">02</span>
-          <h3>Reliable systems</h3>
-          <p>Building full-stack, mobile, and browser experiences with deliberate technical trade-offs.</p>
-        </article>
-        <article>
-          <span class="ledger-number">03</span>
-          <h3>Shared learning</h3>
-          <p>Leading teams, tutoring others, and making complex ideas easier to work with.</p>
-        </article>
-      </div>
+      <ul class="capability-ledger">
+        <li>
+          <article>
+            <span class="ledger-number">01</span>
+            <h3>Product decisions</h3>
+            <p>Finding user risks, defining priorities, and choosing a focused first version.</p>
+          </article>
+        </li>
+        <li>
+          <article>
+            <span class="ledger-number">02</span>
+            <h3>Reliable systems</h3>
+            <p>Building full-stack, mobile, and browser experiences with deliberate technical trade-offs.</p>
+          </article>
+        </li>
+        <li>
+          <article>
+            <span class="ledger-number">03</span>
+            <h3>Shared learning</h3>
+            <p>Leading teams, tutoring others, and making complex ideas easier to work with.</p>
+          </article>
+        </li>
+      </ul>
     </section>
 
     <section class="people" id="people" aria-labelledby="people-title">
@@ -97,38 +105,44 @@
         <h2 id="people-title">The people behind<br>the points of light.</h2>
         <p>Three perspectives, one shared direction.</p>
       </header>
-      <div class="people-list">
-        <a class="person-row person-thong" href="thong.html">
-          <span class="person-count">01</span>
-          <img src="assets/thong.svg" width="640" height="720" loading="lazy" alt="Tree illustration representing Nguyen Cao Thong">
-          <span class="person-info">
-            <small>Aspiring product manager</small>
-            <strong>Nguyen Cao Thong</strong>
-            <span>Engineering-backed product thinking, from user problems to shipped experiences.</span>
-          </span>
-          <span class="person-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="person-row person-tham" href="tham.html">
-          <span class="person-count">02</span>
-          <img src="assets/tham.svg" width="640" height="720" loading="lazy" alt="Cat illustration representing Ngo Huynh Tham">
-          <span class="person-info">
-            <small>Software builder</small>
-            <strong>Ngo Huynh Tham</strong>
-            <span>Building reliable applications, games, and learning experiences with care.</span>
-          </span>
-          <span class="person-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="person-row person-linh" href="linh.html">
-          <span class="person-count">03</span>
-          <img src="assets/linh.svg" width="640" height="720" loading="lazy" alt="Shield illustration representing Nguyen Phan Hung Linh">
-          <span class="person-info">
-            <small>Cybersecurity student</small>
-            <strong>Nguyen Phan Hung Linh</strong>
-            <span>Finding, understanding, and helping prevent security risks in practical software.</span>
-          </span>
-          <span class="person-arrow" aria-hidden="true">↗</span>
-        </a>
-      </div>
+      <ul class="people-list">
+        <li>
+          <a class="person-row person-thong" href="thong.html">
+            <span class="person-count">01</span>
+            <img src="assets/thong.svg" width="640" height="720" loading="lazy" alt="Tree illustration representing Nguyen Cao Thong">
+            <span class="person-info">
+              <small>Aspiring product manager</small>
+              <h3>Nguyen Cao Thong</h3>
+              <p>Engineering-backed product thinking, from user problems to shipped experiences.</p>
+            </span>
+            <span class="person-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="person-row person-tham" href="tham.html">
+            <span class="person-count">02</span>
+            <img src="assets/tham.svg" width="640" height="720" loading="lazy" alt="Cat illustration representing Ngo Huynh Tham">
+            <span class="person-info">
+              <small>Software builder</small>
+              <h3>Ngo Huynh Tham</h3>
+              <p>Building reliable applications, games, and learning experiences with care.</p>
+            </span>
+            <span class="person-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="person-row person-linh" href="linh.html">
+            <span class="person-count">03</span>
+            <img src="assets/linh.svg" width="640" height="720" loading="lazy" alt="Shield illustration representing Nguyen Phan Hung Linh">
+            <span class="person-info">
+              <small>Cybersecurity student</small>
+              <h3>Nguyen Phan Hung Linh</h3>
+              <p>Finding, understanding, and helping prevent security risks in practical software.</p>
+            </span>
+            <span class="person-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
     </section>
 
     <section class="closing-callout" aria-labelledby="closing-title">

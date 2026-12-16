@@ -21,49 +21,78 @@
     </a>
     <button class="menu-button" type="button" aria-expanded="false" aria-controls="rail-navigation">
       <span class="menu-label">Menu</span>
-      <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
+      <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
     </button>
-    <nav id="rail-navigation" class="rail-navigation" aria-label="Primary navigation">
-      <a href="index.html#about"><span>01</span>About</a>
-      <a href="index.html#focus"><span>02</span>Focus</a>
-      <a class="is-active" href="people.html"><span>03</span>People</a>
-      <a href="contact.html"><span>04</span>Contact</a>
+    <nav id="rail-navigation" class="rail-navigation" aria-label="Primary">
+      <ul>
+        <li><a href="index.html#about"><span>01</span>About</a></li>
+        <li><a href="index.html#focus"><span>02</span>Focus</a></li>
+        <li><a href="people.html" aria-current="page"><span>03</span>People</a></li>
+        <li><a href="contact.html"><span>04</span>Contact</a></li>
+      </ul>
     </nav>
     <p class="rail-note">Profile<br>02 / 03</p>
   </header>
 
   <main id="main-content">
-    <section class="profile-opening">
+    <section class="profile-opening" aria-labelledby="profile-title">
       <div class="profile-heading">
         <p>Software builder · Northstar Collective</p>
-        <h1>Ngo Huynh<br><i>Tham.</i></h1>
+        <h1 id="profile-title">Ngo Huynh<br><i>Tham.</i></h1>
         <p>IT student, competitive-programming tutor, and team lead building reliable applications, games, and productivity tools.</p>
         <a href="mailto:ngohuynhtham@gmail.com">Get in touch ↗</a>
       </div>
       <figure><img src="assets/tham.svg" width="640" height="720" fetchpriority="high" alt="Minimal cute cat illustration for Ngo Huynh Tham"><figcaption>Systems / Games / Teaching</figcaption></figure>
     </section>
-    <section class="profile-about">
+    <section class="profile-about" aria-labelledby="about-title">
       <div class="section-index"><span>A</span><p>About me</p></div>
-      <h2>Building dependable<br>systems that teach.</h2>
+      <h2 id="about-title">Building dependable<br>systems that teach.</h2>
       <p>I enjoy translating technical problems into useful software, from mobile safety workflows to extensible game architecture. I also coach young programmers in advanced informatics and algorithmic problem-solving.</p>
     </section>
     <section class="profile-history" aria-labelledby="history-title">
       <header><p>B / Experience + education</p><h2 id="history-title">Growing systems,<br>growing people.</h2></header>
       <ol>
-        <li><time>2024 — Present</time><div><h3>Competitive Programming Tutor</h3><p>Coaches HCMC’s Youth IT Team and Grades 8–9 students in advanced informatics, algorithms, and contest preparation.</p></div></li>
-        <li><time>2024 — Present</time><div><h3>BSc Information Technology · VNU-HCM University of Science</h3><p>GPA 3.96/4.00; Dean’s List 2024 and Excellent Academic Scholarship recipient for four semesters.</p></div></li>
-        <li><time>2022</time><div><h3>Team Lead · National Online Book Review Competition</h3><p>Led a four-person team’s content strategy and multimedia production, receiving a national consolation prize.</p></div></li>
+        <li><time datetime="2024">2024 — Present</time><div><h3>Competitive Programming Tutor</h3><p>Coaches HCMC’s Youth IT Team and Grades 8–9 students in advanced informatics, algorithms, and contest preparation.</p></div></li>
+        <li><time datetime="2024">2024 — Present</time><div><h3>BSc Information Technology · VNU-HCM University of Science</h3><p>GPA 3.96/4.00; Dean’s List 2024 and Excellent Academic Scholarship recipient for four semesters.</p></div></li>
+        <li><time datetime="2022">2022</time><div><h3>Team Lead · National Online Book Review Competition</h3><p>Led a four-person team’s content strategy and multimedia production, receiving a national consolation prize.</p></div></li>
       </ol>
     </section>
     <section class="profile-work" aria-labelledby="work-title">
       <header><p>C / Selected work</p><h2 id="work-title">Software with<br>a clear purpose.</h2></header>
-      <div class="work-list">
-        <article><span>01</span><div><h3>SafeTravel</h3><p>Led a four-person team building an Android travel-safety app with risk assessment, accident detection, and emergency workflows.</p></div><b>Android + backend</b></article>
-        <article><span>02</span><div><h3>Purrsuit: A Whisper, A Whisker</h3><p>Designed a scalable C++ and SDL2 game architecture using Domain-Driven Design and clear entity systems.</p></div><b>Game engineering</b></article>
-        <article><span>03</span><div><h3>Fokus</h3><p>Published a productivity extension with website blocking, focus timers, service workers, and persistent browser state.</p></div><b>Browser extension</b></article>
-      </div>
+      <ul class="work-list">
+        <li>
+          <article>
+            <span>01</span>
+            <div>
+              <h3>SafeTravel</h3>
+              <p>Led a four-person team building an Android travel-safety app with risk assessment, accident detection, and emergency workflows.</p>
+            </div>
+            <p class="work-stack">Android + backend</p>
+          </article>
+        </li>
+        <li>
+          <article>
+            <span>02</span>
+            <div>
+              <h3>Purrsuit: A Whisper, A Whisker</h3>
+              <p>Designed a scalable C++ and SDL2 game architecture using Domain-Driven Design and clear entity systems.</p>
+            </div>
+            <p class="work-stack">Game engineering</p>
+          </article>
+        </li>
+        <li>
+          <article>
+            <span>03</span>
+            <div>
+              <h3>Fokus</h3>
+              <p>Published a productivity extension with website blocking, focus timers, service workers, and persistent browser state.</p>
+            </div>
+            <p class="work-stack">Browser extension</p>
+          </article>
+        </li>
+      </ul>
     </section>
-    <nav class="next-profile" aria-label="Next member"><span>Next profile</span><a href="linh.html">Nguyen Phan Hung Linh <b aria-hidden="true">→</b></a></nav>
+    <nav class="next-profile" aria-label="Next member"><p>Next profile</p><a href="linh.html">Nguyen Phan Hung Linh <span class="next-arrow" aria-hidden="true">→</span></a></nav>
   </main>
 
   <footer class="site-footer">

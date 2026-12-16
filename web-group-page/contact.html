@@ -21,33 +21,39 @@
     </a>
     <button class="menu-button" type="button" aria-expanded="false" aria-controls="rail-navigation">
       <span class="menu-label">Menu</span>
-      <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
+      <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
     </button>
-    <nav id="rail-navigation" class="rail-navigation" aria-label="Primary navigation">
-      <a href="index.html#about"><span>01</span>About</a>
-      <a href="index.html#focus"><span>02</span>Focus</a>
-      <a href="people.html"><span>03</span>People</a>
-      <a class="is-active" href="contact.html"><span>04</span>Contact</a>
+    <nav id="rail-navigation" class="rail-navigation" aria-label="Primary">
+      <ul>
+        <li><a href="index.html#about"><span>01</span>About</a></li>
+        <li><a href="index.html#focus"><span>02</span>Focus</a></li>
+        <li><a href="people.html"><span>03</span>People</a></li>
+        <li><a href="contact.html" aria-current="page"><span>04</span>Contact</a></li>
+      </ul>
     </nav>
     <p class="rail-note">HCM City<br>Viet Nam</p>
   </header>
 
   <main id="main-content">
-    <section class="contact-stage">
+    <section class="contact-stage" aria-labelledby="contact-title">
       <p class="contact-kicker">Get in touch / 04</p>
-      <h1>Let’s make<br>something<br><i>bright.</i></h1>
+      <h1 id="contact-title">Let’s make<br>something<br><i>bright.</i></h1>
       <p class="contact-intro">Have a project, a question, or simply an interesting idea? We’d love to hear about it.</p>
-      <a class="contact-email" href="mailto:hello@northstarcollective.example">hello@northstarcollective.example <span aria-hidden="true">↗</span></a>
+      <address>
+        <a class="contact-email" href="mailto:hello@northstarcollective.example">hello@northstarcollective.example <span aria-hidden="true">↗</span></a>
+      </address>
     </section>
     <section class="elsewhere" aria-labelledby="elsewhere-title">
-      <div>
+      <header>
         <p>Elsewhere</p>
         <h2 id="elsewhere-title">Find our work<br>in the wild.</h2>
-      </div>
+      </header>
       <nav class="social-ledger" aria-label="Social profiles">
-        <a href="https://www.linkedin.com/" target="_blank" rel="noopener"><span>01</span>LinkedIn <b aria-hidden="true">↗</b></a>
-        <a href="https://www.instagram.com/" target="_blank" rel="noopener"><span>02</span>Instagram <b aria-hidden="true">↗</b></a>
-        <a href="https://github.com/merdeput/CSC13008-Web-Development" target="_blank" rel="noopener"><span>03</span>GitHub <b aria-hidden="true">↗</b></a>
+        <ul>
+          <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener"><span>01</span>LinkedIn <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://www.instagram.com/" target="_blank" rel="noopener"><span>02</span>Instagram <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://github.com/merdeput/CSC13008-Web-Development" target="_blank" rel="noopener"><span>03</span>GitHub <span aria-hidden="true">↗</span></a></li>
+        </ul>
       </nav>
     </section>
   </main>
