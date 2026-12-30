@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context.jsx';
 import { routeAccess } from './route-access.js';
+import { MissingPage } from '../pages/public.jsx';
 
 function RestoreState({ error, retryRestore }) {
   return <main className="auth-page"><section className="auth-card" aria-live="polite">
@@ -12,10 +13,9 @@ function RestoreState({ error, retryRestore }) {
 
 export function ProtectedRoute({ children, roles }) {
   const auth = useAuth();
-  const location = useLocation();
   const decision = routeAccess(auth.status, auth.user, roles);
   if (decision === 'loading') return <RestoreState error={auth.error} retryRestore={auth.retryRestore} />;
-  if (decision === 'redirect') return <Navigate to="/login" replace state={{ from: location }} />;
+  if (decision === 'not-found') return <MissingPage />;
   if (decision === 'forbidden') return <main className="auth-page"><section className="auth-card"><h1>Không có quyền truy cập</h1><p>Tài khoản này không được phép mở trang đó.</p></section></main>;
   return children;
 }

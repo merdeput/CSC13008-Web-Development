@@ -1,3 +1,5 @@
+import { createRefreshScheduler } from './refresh-scheduler.js';
+
 export class ApiError extends Error {
   constructor(message, status, details = {}) {
     super(message);
@@ -16,10 +18,26 @@ let csrfExpiresAt = 0;
 let csrfPromise = null;
 let refreshPromise = null;
 const REFRESH_LOCK_KEY = 'bephoi-auth-refresh-lock';
+const refreshScheduler = createRefreshScheduler({
+  refresh: async () => {
+    try { await refreshAccessToken(); }
+    catch (error) {
+      if (isUnauthorized(error)) { invalidatePrivateCache(); announceSessionExpired(); }
+      throw error;
+    }
+  },
+  onExpired: () => { clearAccessToken(); invalidatePrivateCache(); announceSessionExpired(); }
+});
+
+export function refreshAccessTokenIfNeeded() { return refreshScheduler.check(); }
 
 export function getAccessToken() { return accessToken; }
-export function setAccessToken(value) { accessToken = typeof value === 'string' && value ? value : null; }
-export function clearAccessToken() { accessToken = null; }
+export function setAccessToken(value, expiresIn) {
+  accessToken = typeof value === 'string' && value ? value : null;
+  refreshScheduler.stop();
+  if (accessToken && typeof window !== 'undefined') refreshScheduler.start(expiresIn);
+}
+export function clearAccessToken() { accessToken = null; refreshScheduler.stop(); }
 
 export function isUnauthorized(error) {
   return error?.status === 401 || [
@@ -129,7 +147,7 @@ async function performRefresh() {
   const data = await send('/api/auth/refresh', { method: 'POST', body: {}, csrfToken: token });
   const nextToken = extractAccessToken(data);
   if (!nextToken) throw new ApiError('The refresh response did not include an access token.', 502, { code: 'ACCESS_TOKEN_MISSING' });
-  setAccessToken(nextToken);
+  setAccessToken(nextToken, data.expiresIn);
   csrfToken = null;
   return nextToken;
 }

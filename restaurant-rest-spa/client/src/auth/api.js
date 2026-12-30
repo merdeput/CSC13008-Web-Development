@@ -30,7 +30,7 @@ async function login(credentials) {
   }
   const token = accessTokenFrom(data);
   if (!token) throw new ApiError('The login response did not include an access token.', 502, { code: 'ACCESS_TOKEN_MISSING' });
-  setAccessToken(token);
+  setAccessToken(token, data.expiresIn);
   clearCsrfToken();
   let user;
   try {
@@ -51,7 +51,7 @@ async function verifyMfaLogin({ pendingToken, code }) {
   const token = accessTokenFrom(data);
   const user = userFrom(data);
   if (!token || !user) throw new ApiError('The MFA verification response was incomplete.', 502, { code: 'MFA_SESSION_MISSING' });
-  setAccessToken(token);
+  setAccessToken(token, data.expiresIn);
   clearCsrfToken();
   invalidatePrivateCache({ reload: true });
   return user;

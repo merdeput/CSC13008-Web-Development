@@ -13,7 +13,9 @@ let components;
 before(async () => {
   const result = await build({
     stdin: {
-      contents: `export { AdminList } from './pages/admin/list.jsx';
+      contents: `export { ProtectedRoute } from './auth/route-guards.jsx';
+        export { MissingPage } from './pages/public.jsx';
+        export { AdminList } from './pages/admin/list.jsx';
         export { PublicShell, AdminShell } from './layouts.jsx';
         export { TotpCodeField, MfaCodeField } from './auth/mfa-code-field.jsx';`,
       resolveDir: fileURLToPath(new URL('../src', import.meta.url)),
@@ -35,7 +37,7 @@ before(async () => {
           return { data, loading: false, error: '', reload() {}, mutate() {} };
         }`, loader: 'js' }));
       builder.onLoad({ filter: /[\\/]client[\\/]src[\\/]auth[\\/]context\.jsx$/ }, () => ({ contents: `
-        export const useAuth = () => ({ status: 'authenticated', user: { id: 'user-1', email: 'ui@example.test', role: globalThis.__restaurantUiRole }, logout: async () => null });`, loader: 'js' }));
+        export const useAuth = () => ({ status: globalThis.__restaurantUiStatus || 'authenticated', user: { id: 'user-1', email: 'ui@example.test', role: globalThis.__restaurantUiRole }, logout: async () => null });`, loader: 'js' }));
     } }]
   });
   const mod = { exports: {} };
@@ -102,4 +104,18 @@ test('MFA input handles paste, autofill, invalid characters, backspace and arrow
     assert.equal(code, '0');
     assert.equal(focused, 1);
   } finally { React.useRef = originalUseRef; }
+});
+
+
+test('signed-out admin routes render the existing missing page without admin content', () => {
+  globalThis.__restaurantUiStatus = 'unauthenticated';
+  try {
+    for (const path of ['/admin', '/admin/', '/admin/dishes', '/admin/security', '/admin?tab=overview']) {
+      const html = render(components.ProtectedRoute, { children: React.createElement('p', null, 'Private admin content') }, path);
+      assert.equal(html, render(components.MissingPage, {}, path));
+      assert.doesNotMatch(html, /Private admin content|href="\/login"/);
+    }
+  } finally {
+    delete globalThis.__restaurantUiStatus;
+  }
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { authApi, userFrom } from './api.js';
-import { clearAccessToken, invalidatePrivateCache } from './http.js';
+import { clearAccessToken, invalidatePrivateCache, refreshAccessTokenIfNeeded } from './http.js';
 
 const AuthContext = React.createContext(null);
 
@@ -56,6 +56,12 @@ export function AuthProvider({ children }) {
     };
     window.addEventListener('auth-session-expired', onExpired);
     window.addEventListener('auth-session-unavailable', onUnavailable);
+    const onResume = () => {
+      if (document.visibilityState === 'visible') void refreshAccessTokenIfNeeded();
+    };
+    window.addEventListener('focus', onResume);
+    window.addEventListener('online', onResume);
+    document.addEventListener('visibilitychange', onResume);
 
     if (typeof BroadcastChannel !== 'undefined') {
       const channel = new BroadcastChannel('bephoi-auth');
@@ -78,6 +84,9 @@ export function AuthProvider({ children }) {
       active = false;
       window.removeEventListener('auth-session-expired', onExpired);
       window.removeEventListener('auth-session-unavailable', onUnavailable);
+      window.removeEventListener('focus', onResume);
+      window.removeEventListener('online', onResume);
+      document.removeEventListener('visibilitychange', onResume);
       channelRef.current?.close();
       channelRef.current = null;
     };

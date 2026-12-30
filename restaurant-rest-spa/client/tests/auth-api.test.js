@@ -164,7 +164,8 @@ test('login lockout UI metadata is read only from an explicit Retry-After respon
 test('protected route decisions cover loading, unauthenticated, authenticated, and role-aware UI states', () => {
   const viewer = { id: 'u-3', role: 'viewer' };
   assert.equal(routeAccess('loading', null), 'loading');
-  assert.equal(routeAccess('unauthenticated', null), 'redirect');
+  assert.equal(routeAccess('unauthenticated', null), 'not-found');
+  assert.equal(routeAccess('authenticated', null), 'not-found');
   assert.equal(routeAccess('authenticated', viewer), 'allow');
   assert.equal(routeAccess('authenticated', viewer, ['viewer', 'admin']), 'allow');
   assert.equal(routeAccess('authenticated', { id: 'u-4', role: 'unknown' }, ['viewer', 'admin']), 'forbidden');

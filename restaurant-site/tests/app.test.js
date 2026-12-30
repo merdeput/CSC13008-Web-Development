@@ -256,8 +256,10 @@ test('customer and admin SSR pages render in Vietnamese without authentication',
   assert.match(home.text, /Cao lầu Hội An/);
 
   const admin = await request(app).get('/admin');
-  assert.equal(admin.status, 303);
-  assert.equal(admin.headers.location, '/login?returnTo=%2Fadmin');
+  assert.equal(admin.status, 404);
+  assert.equal(admin.headers.location, undefined);
+  const missing = await request(app).get('/missing-page');
+  assert.equal(admin.text, missing.text);
   const signedIn = await authenticatedAgent(app);
   assert.equal((await signedIn.get('/admin')).status, 200);
 });
@@ -268,8 +270,9 @@ test('admin middleware rechecks that the session user remains active and verifie
   const agent = await authenticatedAgent(app);
   state.auth.authUsers.get(testAdminEmail).status = 'PENDING';
   const rejected = await agent.get('/admin');
-  assert.equal(rejected.status, 303);
-  assert.equal(rejected.headers.location, '/login');
+  assert.equal(rejected.status, 404);
+  assert.equal(rejected.headers.location, undefined);
+  assert.match(rejected.headers['set-cookie'].join(';'), /Expires=Thu, 01 Jan 1970/i);
 });
 
 test('registration creates a pending viewer, blocks pending login, and activation does not sign in', async () => {
@@ -313,7 +316,7 @@ test('registration creates a pending viewer, blocks pending login, and activatio
   const activated = await agent.post('/activate').type('form').send({ _csrf: activationToken, code: '123456' });
   assert.equal(activated.status, 303);
   assert.equal(activated.headers.location, '/login?activated=1');
-  assert.equal((await agent.get('/admin')).status, 303, 'activation does not create an authenticated session');
+  assert.equal((await agent.get('/admin')).status, 404, 'activation does not create an authenticated session');
 
   const postActivationLoginToken = await csrfToken(agent, '/login');
   const loggedIn = await agent.post('/login').type('form').send({
@@ -357,11 +360,11 @@ test('email provider rejection keeps registration generic and leaves activation 
   assert.equal((await agent.get('/activate')).status, 200);
 });
 
-test('all admin CRUD route methods redirect unauthenticated requests with 303', async () => {
+test('all admin CRUD route methods return the generic 404 for unauthenticated requests', async () => {
   const { services } = makeServices();
   const app = createTestApp(services);
   const routes = [
-    ['get', '/admin'],
+    ['get', '/admin'], ['get', '/admin/'], ['get', '/admin?tab=overview'], ['get', '/admin/unknown'],
     ['get', '/admin/categories'], ['post', '/admin/categories'], ['patch', '/admin/categories/11111111-1111-4111-8111-111111111111'], ['get', '/admin/categories/11111111-1111-4111-8111-111111111111/delete'], ['delete', '/admin/categories/11111111-1111-4111-8111-111111111111'],
     ['get', '/admin/dishes'], ['get', '/admin/dishes/new'], ['post', '/admin/dishes'], ['get', '/admin/dishes/11111111-1111-4111-8111-111111111111'], ['get', '/admin/dishes/11111111-1111-4111-8111-111111111111/edit'], ['patch', '/admin/dishes/11111111-1111-4111-8111-111111111111'], ['get', '/admin/dishes/11111111-1111-4111-8111-111111111111/delete'], ['delete', '/admin/dishes/11111111-1111-4111-8111-111111111111'],
     ['get', '/admin/chefs'], ['get', '/admin/chefs/new'], ['post', '/admin/chefs'], ['get', '/admin/chefs/11111111-1111-4111-8111-111111111111'], ['get', '/admin/chefs/11111111-1111-4111-8111-111111111111/edit'], ['patch', '/admin/chefs/11111111-1111-4111-8111-111111111111'], ['get', '/admin/chefs/11111111-1111-4111-8111-111111111111/delete'], ['delete', '/admin/chefs/11111111-1111-4111-8111-111111111111'],
@@ -370,8 +373,9 @@ test('all admin CRUD route methods redirect unauthenticated requests with 303', 
   ];
   for (const [method, path] of routes) {
     const response = await request(app)[method](path);
-    assert.equal(response.status, 303, `${method.toUpperCase()} ${path}`);
-    assert.match(response.headers.location, /^\/login\?returnTo=/);
+    assert.equal(response.status, 404, `${method.toUpperCase()} ${path}`);
+    assert.equal(response.headers.location, undefined);
+    assert.doesNotMatch(response.text, /returnTo=|admin-shell/);
   }
 });
 
@@ -392,7 +396,7 @@ test('POST logout destroys the stored session and rejects replay of its old cook
   const oldCookie = login.headers['set-cookie'].find((value) => value.startsWith('bephoi.sid='));
   assert.ok(oldCookie);
   assert.notEqual(preAuthCookie.split(';')[0], oldCookie.split(';')[0], 'login rotates the session identifier');
-  assert.equal((await request(app).get('/admin').set('Cookie', preAuthCookie.split(';')[0])).status, 303);
+  assert.equal((await request(app).get('/admin').set('Cookie', preAuthCookie.split(';')[0])).status, 404);
 
   const logoutToken = await csrfToken(agent, '/');
   const logout = await agent.post('/logout').type('form').send({ _csrf: logoutToken });
@@ -401,7 +405,7 @@ test('POST logout destroys the stored session and rejects replay of its old cook
   assert.match(logout.headers['set-cookie'].join(';'), /Expires=Thu, 01 Jan 1970/i);
 
   const replay = await request(app).get('/admin').set('Cookie', oldCookie.split(';')[0]);
-  assert.equal(replay.status, 303);
+  assert.equal(replay.status, 404);
 });
 
 test('PostgreSQL session adapter stores userId and reloads the session from the shared store', async () => {
