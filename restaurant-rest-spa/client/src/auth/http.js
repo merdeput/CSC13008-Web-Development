@@ -196,7 +196,9 @@ async function refreshAccessToken() {
 }
 
 function isProtectedPath(path) {
-  return /^\/?api\/admin(?:\/|$)/.test(String(path).replace(/^https?:\/\/[^/]+\//, ''));
+  const pathname = String(path).replace(/^https?:\/\/[^/]+\//, '').split('?')[0];
+  return /^\/?api\/(?:admin|dev\/role)(?:\/|$)/.test(pathname)
+    || /^\/?api\/auth\/(?:me|mfa\/(?:status|setup|confirm-setup|disable|recovery-codes))\/?$/.test(pathname);
 }
 
 export async function request(path, options = {}) {
@@ -242,7 +244,7 @@ export async function request(path, options = {}) {
     throw new ApiError(message, refreshError?.status || 0, { code: 'SESSION_UNAVAILABLE', cause: refreshError });
   }
   try {
-    return await send(path, { ...sendOptions, accessToken: nextToken });
+    return await send(path, { ...sendOptions, accessToken: nextToken, csrfToken: needsCsrf ? await getCsrfToken() : null });
   } catch (retryError) {
     if (isUnauthorized(retryError)) {
       clearAccessToken();

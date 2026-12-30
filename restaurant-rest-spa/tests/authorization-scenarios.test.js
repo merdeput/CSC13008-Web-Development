@@ -1,3 +1,4 @@
+const { createBearerAuth } = require('./helpers/bearer-auth');
 ﻿const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createApp } = require('../server/src/app');
@@ -30,14 +31,15 @@ test('six authorization scenarios via Express with isolated in-memory records', 
     async remove() { record = null; }
   };
   const services = { dishes: createDishService(model), admin: { async overview() { return {}; } }, reservations: { async upcoming() { return []; } } };
-  const tokenSessions = { async findActiveCookieSession(token) { return users[token] ? { user: { ...users[token] }, sessionId: token } : null; } };
-  const app = createApp({ services, tokenSessions, mfa: {}, jwtConfig: { secret: 'x'.repeat(32), issuer: 'test', audience: 'test' }, csrfSecret: 'x'.repeat(32), trustedOrigins: ['http://localhost:5173'], secureCookies: false, disableAuthCleanup: true });
+  const bearer = createBearerAuth(users);
+  const tokenSessions = bearer.tokenSessions;
+  const app = createApp({ services, tokenSessions, mfa: {}, jwtConfig: bearer.jwtConfig, csrfSecret: 'x'.repeat(32), trustedOrigins: ['http://localhost:5173'], secureCookies: false, disableAuthCleanup: true });
   const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve)); t.after(() => server.close());
   const base = `http://127.0.0.1:${server.address().port}`;
   const csrfResponse = await fetch(`${base}/api/auth/csrf`);
   const csrf = (await csrfResponse.json()).data.csrfToken;
   const csrfCookie = csrfResponse.headers.getSetCookie()[0].split(';')[0];
-  const call = (role, method, path = `/api/admin/dishes/${id}`, body) => fetch(base + path, { method, headers: { Cookie: `${role ? `bephoi.rt=${role}; ` : ''}${csrfCookie}`, Origin: 'http://localhost:5173', 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const call = (role, method, path = `/api/admin/dishes/${id}`, body) => fetch(base + path, { method, headers: { ...bearer.headers(role), Cookie: csrfCookie, Origin: 'http://localhost:5173', 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
   const reset = () => { record = draft(); users.editor = { id: 'e', role: 'editor', chefId: chef }; };
   const forbidden = async response => { assert.equal(response.status, 403); assert.equal((await response.json()).error.code, 'FORBIDDEN'); };
 

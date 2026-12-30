@@ -6,6 +6,7 @@ import { FALLBACK, STATUS_LABEL } from '../../constants.js';
 import { ErrorState, Loading, ReservationStatusBadge } from '../../components/ui.jsx';
 import { RESOURCES } from './resources.js';
 import { useAuth } from '../../auth/context.jsx';
+import { CategoryManager } from './form.jsx';
 
 const ADMIN_LIST_SORTS = {
   dishes: { by: 'updatedAt', direction: 'desc' },

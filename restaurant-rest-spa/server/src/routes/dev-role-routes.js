@@ -1,17 +1,17 @@
 ﻿const express = require('express');
 const asyncHandler = require('../lib/async-handler');
-const { requireCookieSession } = require('../middleware/require-cookie-session');
+const { requireAccessToken } = require('../middleware/require-access-token');
 const { isUuid } = require('../services/validation');
 
 // TEMPORARY: only mounted with an explicit opt-in in development.
-function createDevRoleRouter({ db, tokenSessions, secureCookies, csrfMiddleware }) {
+function createDevRoleRouter({ db, tokenSessions, jwtConfig, csrfMiddleware }) {
   const router = express.Router();
   router.use((req, res, next) => {
     if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) {
       return res.status(403).json({ ok: false, error: { code: 'FORBIDDEN', message: 'Local connections only.' } });
     }
     return next();
-  }, requireCookieSession({ tokenSessions, secureCookies }));
+  }, requireAccessToken({ tokenSessions, jwtConfig }));
   router.get('/', asyncHandler(async (_req, res) => {
     const chefs = await db.chef.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } });
     res.set('Cache-Control', 'no-store');

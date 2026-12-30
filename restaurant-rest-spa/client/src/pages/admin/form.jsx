@@ -102,7 +102,7 @@ function AdminForm({ resource }) {
   </>;
 }
 
-function CategoryManager({ categories, selectedId, onSelect, onCreated, onUpdated, onDeleted, allowAll = false, selectable = true, title = 'Danh mục món', createdMessage = 'và chọn cho món này.' }) {
+export function CategoryManager({ categories, selectedId, onSelect, onCreated, onUpdated, onDeleted, allowAll = false, selectable = true, title = 'Danh mục món', createdMessage = 'và chọn cho món này.' }) {
   const { user } = useAuth();
   const [adding, setAdding] = React.useState(false);
   const [name, setName] = React.useState('');

@@ -4,8 +4,7 @@ const rateLimit = require('express-rate-limit');
 const asyncHandler = require('../lib/async-handler');
 const { normalizeEmail } = require('../../../../shared/auth/auth-service');
 const { createAuthHandlers } = require('../handlers/auth-handlers');
-const { requireCookieSession } = require('../middleware/require-cookie-session');
-const { requirePendingMfaToken } = require('../middleware/require-access-token');
+const { requireAccessToken, requirePendingMfaToken } = require('../middleware/require-access-token');
 
 function createLimiter({ windowMs, limit: maxRequests, keyGenerator, message = 'Too many requests. Try again later.' }) {
   return rateLimit({
@@ -36,7 +35,7 @@ function createAuthRouter({ services, tokenSessions, mfa, jwtConfig, csrfSecret,
   const emailHourlyLimiter = createLimiter({ windowMs: 60 * 60 * 1000, limit: limits.emailHourly || 5, keyGenerator: emailKeyGenerator });
   const emailDailyLimiter = createLimiter({ windowMs: 24 * 60 * 60 * 1000, limit: limits.emailDaily || 10, keyGenerator: emailKeyGenerator });
   const { requireTrustedOrigin, requireCsrf } = csrfMiddleware;
-  const requireAuthenticated = requireCookieSession({ tokenSessions, secureCookies });
+  const requireAuthenticated = requireAccessToken({ jwtConfig, tokenSessions });
   const requirePendingMfa = requirePendingMfaToken({ jwtConfig, tokenSessions });
 
   router.get('/csrf', handlers.csrf);

@@ -16,7 +16,7 @@ const { getJwtConfig } = require('./lib/jwt-config');
 const { createTokenSessionService } = require('./services/token-session-service');
 const { createMfaService } = require('./services/mfa-service');
 const { createCsrfMiddleware } = require('./middleware/csrf');
-const { requireCookieSession } = require('./middleware/require-cookie-session');
+const { requireAccessToken } = require('./middleware/require-access-token');
 const { authorize } = require('./middleware/authorize');
 const { createDevRoleRouter } = require('./routes/dev-role-routes');
 
@@ -79,10 +79,10 @@ function createApp(options = {}) {
     verifyCaptcha: options.verifyRecaptcha
   }));
   if (process.env.NODE_ENV === 'development' && process.env.ENABLE_DEV_ROLE_SETTER === 'true') {
-    app.use('/api/dev/role', createDevRoleRouter({ db, tokenSessions, secureCookies, csrfMiddleware }));
+    app.use('/api/dev/role', createDevRoleRouter({ db, tokenSessions, jwtConfig, csrfMiddleware }));
   }
   app.use('/api', createPublicRouter(services));
-  app.use('/api/admin', requireCookieSession({ tokenSessions, secureCookies }), (req, res, next) => {
+  app.use('/api/admin', requireAccessToken({ jwtConfig, tokenSessions }), (req, res, next) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
     return csrfMiddleware.requireTrustedOrigin(req, res, () => csrfMiddleware.requireCsrf(req, res, next));
   }, authorize, createAdminRouter(services));

@@ -757,6 +757,8 @@
 .admin-account button:hover { background: #f2e9d8; }
 .nav-login, .nav-register { padding: .55rem .7rem; border: 1px solid rgba(255,249,236,.5); color: var(--cream); font-size: .75rem; text-decoration: none; }
 .nav-register { border-color: transparent; color: var(--yellow-bright); }
+.nav-logout { appearance: none; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: transparent; font-family: inherit; line-height: inherit; cursor: pointer; }
+.nav-logout:disabled, .admin-account button:disabled { opacity: .6; cursor: wait; }
 .nav-login:hover, .nav-register:hover { color: var(--yellow-bright); }
 
 @media (max-width: 900px) and (min-width: 761px) {
@@ -899,7 +901,7 @@
 .mfa-secret { display: block; max-width: 100%; padding: .7rem .9rem; overflow-wrap: anywhere; border: 1px solid var(--admin-line); background: #f6f8f3; font-size: .85rem; letter-spacing: .08em; line-height: 1.8; }
 .mfa-code-field { display: grid; gap: .45rem; }
 .mfa-code-label { color: #423e34; font-size: .68rem; font-weight: 750; }
-.mfa-code-inputs { display: grid; grid-template-columns: repeat(6, 2.8rem); justify-content: center; gap: .5rem; }
+.mfa-code-inputs { display: grid; grid-template-columns: repeat(6, minmax(0, 2.8rem)); justify-content: center; gap: .5rem; }
 .mfa-code-inputs input {
   width: 100%;
   min-width: 0;
@@ -914,6 +916,7 @@
   text-align: center;
 }
 .mfa-code-inputs input:focus { border-color: var(--admin-moss); box-shadow: 0 0 0 3px rgba(53, 70, 56, .14); outline: 0; }
+.mfa-code-choice { display: grid; gap: .65rem; min-width: 0; }
 .mfa-danger-form { margin-top: .35rem; padding-top: 1rem; border-top: 1px solid var(--admin-line); }
 .mfa-recovery-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.3rem; margin: 0; padding: 1rem 1rem 1rem 2.4rem; border: 1px solid var(--admin-line); background: #f8f9f5; }
 .mfa-recovery-list code { font-size: .8rem; letter-spacing: .06em; }

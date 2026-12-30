@@ -221,6 +221,35 @@ test('a refresh network failure is reported as unavailable, not as an expired se
   assert.deepEqual(calls, ['/api/admin/dashboard', '/api/auth/csrf', '/api/auth/refresh']);
 });
 
+test('account, MFA and development endpoints attach access tokens and refresh after expiry', async () => {
+  for (const path of ['/api/auth/me', '/api/auth/mfa/status', '/api/auth/mfa/setup', '/api/dev/role']) {
+    clearCsrfToken();
+    setAccessToken('jwt-old');
+    let refreshed = false;
+    let csrfCount = 0;
+    const calls = [];
+    globalThis.fetch = async (url, init) => {
+      const urlPath = pathOf(url);
+      calls.push({ path: urlPath, init });
+      if (urlPath === '/api/auth/csrf') return ok({ csrfToken: `csrf-${++csrfCount}` });
+      if (urlPath === '/api/auth/refresh') { refreshed = true; return ok({ accessToken: 'jwt-new' }); }
+      assert.equal(urlPath, path);
+      if (!refreshed) {
+        assert.equal(init.headers.get('Authorization'), 'Bearer jwt-old');
+        return fail(401, 'UNAUTHENTICATED');
+      }
+      assert.equal(init.headers.get('Authorization'), 'Bearer jwt-new');
+      if (init.method === 'POST') assert.equal(init.headers.get('X-CSRF-Token'), `csrf-${csrfCount}`);
+      return ok({ restored: true });
+    };
+    const options = path.endsWith('/setup') ? { method: 'POST', body: { password: 'test' } } : {};
+    assert.deepEqual(await request(path, options), { restored: true });
+    assert.equal(calls.filter((call) => call.path === '/api/auth/refresh').length, 1);
+    assert.equal(calls.filter((call) => call.path === path).length, 2);
+    if (options.method) assert.equal(csrfCount, 3, 'write retry gets CSRF for the rotated refresh cookie');
+  }
+});
+
 test('concurrent protected 401 responses share one refresh operation', async () => {
   const calls = [];
   let adminCount = 0;

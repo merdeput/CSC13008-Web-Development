@@ -1,5 +1,6 @@
 import React from 'react';
 import { api } from '../api.js';
+import { MfaCodeField as CodeField, TotpCodeField } from './mfa-code-field.jsx';
 
 export default function MfaSettingsPage() {
   const [status, setStatus] = React.useState(null);
@@ -192,64 +193,4 @@ function ReauthFields({ enabled, password, setPassword, code, setCode }) {
       <div className="form-field"><label htmlFor={passwordId}>Mật khẩu hiện tại</label><input id={passwordId} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></div>
     {enabled && <CodeField code={code} setCode={setCode} label="Mã xác thực hoặc mã khôi phục hiện tại" />}
   </>;
-}
-
-function CodeField({ code, setCode, label }) {
-  const id = React.useId();
-  return <div className="form-field"><label htmlFor={id}>{label}</label><input id={id} type="text" inputMode="text" autoComplete="one-time-code" maxLength="40" value={code} onChange={(event) => setCode(event.target.value)} required /></div>;
-}
-
-function TotpCodeField({ code, setCode, label }) {
-  const inputRefs = React.useRef([]);
-  const digits = code.padEnd(6, ' ').slice(0, 6);
-
-  function updateDigit(index, value) {
-    const digit = value.replace(/\D/gu, '').slice(-1);
-    const next = digits.split('');
-    next[index] = digit || ' ';
-    setCode(next.join('').trimEnd());
-    if (digit && index < 5) inputRefs.current[index + 1]?.focus();
-  }
-
-  function pasteDigits(event, index) {
-    const pasted = event.clipboardData.getData('text').replace(/\D/gu, '');
-    if (!pasted) return;
-    event.preventDefault();
-    const next = digits.split('');
-    const values = pasted.slice(0, 6 - index);
-    [...values].forEach((digit, offset) => { next[index + offset] = digit; });
-    setCode(next.join('').trimEnd());
-    inputRefs.current[Math.min(index + values.length, 5)]?.focus();
-  }
-
-  return <div className="form-field mfa-code-field">
-    <span className="mfa-code-label">{label}</span>
-    <div className="mfa-code-inputs" role="group" aria-label={label}>
-      {Array.from({ length: 6 }, (_, index) => <input
-        key={index}
-        ref={(element) => { inputRefs.current[index] = element; }}
-        type="text"
-        inputMode="numeric"
-        pattern="[0-9]*"
-        autoComplete={index === 0 ? 'one-time-code' : 'off'}
-        aria-label={`Digit ${index + 1} of 6`}
-        maxLength={1}
-        value={digits[index].trim()}
-        onChange={(event) => updateDigit(index, event.target.value)}
-        onPaste={(event) => pasteDigits(event, index)}
-        onKeyDown={(event) => {
-          if (event.key === 'Backspace' && !digits[index] && index > 0) {
-            event.preventDefault();
-            const next = digits.split('');
-            next[index - 1] = ' ';
-            setCode(next.join('').trimEnd());
-            inputRefs.current[index - 1]?.focus();
-          }
-          if (event.key === 'ArrowLeft' && index > 0) inputRefs.current[index - 1]?.focus();
-          if (event.key === 'ArrowRight' && index < 5) inputRefs.current[index + 1]?.focus();
-        }}
-        required={index === 0}
-      />)}
-    </div>
-  </div>;
 }

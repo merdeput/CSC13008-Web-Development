@@ -1,3 +1,4 @@
+const { createBearerAuth } = require('./helpers/bearer-auth');
 ﻿const test = require('node:test');
 const assert = require('node:assert/strict');
 const { authorize } = require('../server/src/middleware/authorize');
@@ -40,13 +41,14 @@ test('editor updates only an assigned draft and writes with atomic predicates', 
   assert.equal(writes, 1);
 });
 
-test('direct admin requests enforce cookie identity, CSRF and denied writes', async (t) => {
+test('direct admin requests enforce bearer identity, CSRF and denied writes', async (t) => {
   const { createApp } = require('../server/src/app');
   let writes = 0;
   const users = { viewer: { role: 'viewer' }, editor: { role: 'editor', chefId }, admin: { role: 'admin' }, unknown: { role: 'unknown' } };
-  const services = { dishes: { async create(data) { writes++; return data; } }, admin: { async overview() { return {}; } }, reservations: { async upcoming() { return []; } } };
-  const tokenSessions = { async findActiveCookieSession(token) { return users[token] ? { user: users[token] } : null; } };
-  const app = createApp({ services, tokenSessions, mfa: {}, jwtConfig: { secret: 'x'.repeat(32), issuer: 'test', audience: 'test' }, csrfSecret: 'x'.repeat(32), trustedOrigins: ['http://localhost:5173'], secureCookies: false, disableAuthCleanup: true });
+  const services = { dishes: { async listAdmin() { return { items: [{ name: 'Admin draft', isPublished: false }], total: 1 }; }, async create(data) { writes++; return data; } }, admin: { async overview() { return {}; } }, reservations: { async upcoming() { return []; } } };
+  const bearer = createBearerAuth(users);
+  const tokenSessions = bearer.tokenSessions;
+  const app = createApp({ services, tokenSessions, mfa: {}, jwtConfig: bearer.jwtConfig, csrfSecret: 'x'.repeat(32), trustedOrigins: ['http://localhost:5173'], secureCookies: false, disableAuthCleanup: true });
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   t.after(() => server.close());
@@ -54,9 +56,14 @@ test('direct admin requests enforce cookie identity, CSRF and denied writes', as
   const csrfResponse = await fetch(`${base}/api/auth/csrf`);
   const csrf = (await csrfResponse.json()).data.csrfToken;
   const csrfCookie = csrfResponse.headers.getSetCookie()[0].split(';')[0];
-  const call = (role, method = 'GET', body) => fetch(`${base}/api/admin/dishes`, { method, headers: { Cookie: `bephoi.rt=${role}; ${csrfCookie}`, Origin: 'http://localhost:5173', 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const call = (role, method = 'GET', body) => fetch(`${base}/api/admin/dishes`, { method, headers: { ...bearer.headers(role), Cookie: csrfCookie, Origin: 'http://localhost:5173', 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
   assert.equal((await call('invalid')).status, 401);
   assert.equal((await call('unknown')).status, 403);
+  for (const role of ['viewer', 'editor', 'admin']) {
+    const response = await call(role);
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).data.items, [{ name: 'Admin draft', isPublished: false }]);
+  }
   assert.equal((await call('viewer', 'POST', {})).status, 403);
   assert.equal(writes, 0);
   const created = await call('editor', 'POST', { chefId: otherChef, isPublished: true });

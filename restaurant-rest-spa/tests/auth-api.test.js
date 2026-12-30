@@ -235,7 +235,7 @@ test('JWT validates HMAC, type, issuer, audience, claims, and expiry strictly', 
   assert.ok(header);
 });
 
-test('login issues a bearer token; admin APIs require a session cookie', async (t) => {
+test('login issues a bearer token; protected APIs require it even with a refresh cookie', async (t) => {
   const ctx = await startApp();
   t.after(ctx.close);
   const { body: csrf, csrfCookie } = await getCsrf(ctx.baseUrl);
@@ -261,7 +261,16 @@ test('login issues a bearer token; admin APIs require a session cookie', async (
 
   const unauthenticated = await fetch(`${ctx.baseUrl}/api/admin/dashboard`);
   assert.equal(unauthenticated.status, 401);
-  const authorized = await fetch(`${ctx.baseUrl}/api/admin/dashboard`, { headers: { Cookie: refreshCookie.split(';')[0] } });
+  const cookie = refreshCookie.split(';')[0];
+  for (const path of ['/api/admin/dashboard', '/api/auth/me', '/api/auth/mfa/status']) {
+    assert.equal((await fetch(`${ctx.baseUrl}${path}`, { headers: { Cookie: cookie } })).status, 401);
+    assert.equal((await fetch(`${ctx.baseUrl}${path}`, { headers: { Cookie: cookie, Authorization: 'Bearer invalid' } })).status, 401);
+    const expired = signAccessToken({ userId: USER.id, sessionId: [...ctx.tokenSessions.sessions.keys()][0] }, JWT_CONFIG, Date.now() - 16 * 60 * 1000);
+    assert.equal((await fetch(`${ctx.baseUrl}${path}`, { headers: { Cookie: cookie, Authorization: `Bearer ${expired}` } })).status, 401);
+  }
+  const headers = { Authorization: `Bearer ${loginBody.data.accessToken}` };
+  assert.equal((await fetch(`${ctx.baseUrl}/api/auth/me`, { headers })).status, 200);
+  const authorized = await fetch(`${ctx.baseUrl}/api/admin/dashboard`, { headers });
   assert.equal(authorized.status, 200);
   assert.deepEqual((await authorized.json()).data.counts, { dishes: 1 });
 });
@@ -311,7 +320,8 @@ test('MFA login grants only a short-lived pending token until verification succe
   assert.equal(completed.user.id, USER.id);
   assert.ok(verified.headers.getSetCookie().some((value) => value.startsWith(`${getCookieNames(false).refresh}=`)));
   const refreshCookie = verified.headers.getSetCookie().find((value) => value.startsWith(`${getCookieNames(false).refresh}=`)).split(';')[0];
-  assert.equal((await fetch(`${ctx.baseUrl}/api/admin/dashboard`, { headers: { Cookie: refreshCookie } })).status, 200);
+  assert.equal((await fetch(`${ctx.baseUrl}/api/admin/dashboard`, { headers: { Cookie: refreshCookie } })).status, 401);
+  assert.equal((await fetch(`${ctx.baseUrl}/api/admin/dashboard`, { headers: { Authorization: `Bearer ${completed.accessToken}` } })).status, 200);
   assert.equal((await fetch(`${ctx.baseUrl}/api/admin/dashboard`, { headers: pendingHeaders })).status, 401);
 });
 

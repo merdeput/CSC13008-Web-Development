@@ -3,6 +3,21 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { api, useLoad } from './api.js';
 import { useAuth } from './auth/context.jsx';
 
+function LogoutButton({ className, onLogout }) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const [busy, setBusy] = React.useState(false);
+  const pending = React.useRef(false);
+  return <button className={className} type="button" disabled={busy} aria-busy={busy} onClick={async () => {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    onLogout?.();
+    const error = await logout();
+    navigate(error ? '/login?logout=failed' : '/', { replace: true });
+  }}>{busy ? 'Đang đăng xuất…' : 'Đăng xuất'}</button>;
+}
+
 function useLegacyPageEffects() {
   const location = useLocation();
   const routeKey = `${location.pathname}${location.search}`;
@@ -66,8 +81,7 @@ function useLegacyPageEffects() {
 
 function PublicShell() {
   const [open, setOpen] = React.useState(false);
-  const { status, user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { status, user } = useAuth();
   useLegacyPageEffects();
   const location = useLocation();
   const path = location.pathname;
@@ -108,7 +122,7 @@ function PublicShell() {
         <NavLink to="/menu" className={path.startsWith('/menu') || path.startsWith('/dishes') ? 'is-current' : ''} aria-current={path.startsWith('/menu') || path.startsWith('/dishes') ? 'page' : undefined} onClick={() => setOpen(false)}>Thực đơn</NavLink>
         <NavLink to="/chefs" className={path.startsWith('/chefs') ? 'is-current' : ''} aria-current={path.startsWith('/chefs') ? 'page' : undefined} onClick={() => setOpen(false)}>Người giữ bếp</NavLink>
         <Link className="nav-booking" to="/reservations/new" onClick={() => setOpen(false)}>Gửi yêu cầu đặt bàn <span aria-hidden="true">↗</span></Link>
-        {status === 'authenticated' ? <><Link className="nav-login" to="/admin" onClick={() => setOpen(false)}>{user?.email || 'Quản trị'}</Link><button className="nav-login nav-logout" type="button" onClick={async () => { setOpen(false); const error = await logout(); navigate(error ? '/login?logout=failed' : '/'); }}>Đăng xuất</button></> : <><Link className="nav-login" to="/login" onClick={() => setOpen(false)}>Đăng nhập</Link><Link className="nav-register" to="/register" onClick={() => setOpen(false)}>Đăng ký</Link></>}
+        {status === 'authenticated' ? <><Link className="nav-login" to="/admin" onClick={() => setOpen(false)}>{user?.email || 'Quản trị'}</Link><LogoutButton className="nav-login nav-logout" onLogout={() => setOpen(false)} /></> : <><Link className="nav-login" to="/login" onClick={() => setOpen(false)}>Đăng nhập</Link><Link className="nav-register" to="/register" onClick={() => setOpen(false)}>Đăng ký</Link></>}
       </nav>
     </div></header>
     <main id="main-content"><Outlet /></main>
@@ -152,12 +166,11 @@ function DevRoleSetter({ user }) {
 function AdminShell() {
   useLegacyPageEffects();
   const location = useLocation();
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   return <div className="admin-shell">
     <a className="skip-link" href="#main-content">Đi đến nội dung</a>
     <header className="admin-topbar"><Link className="admin-brand" to="/admin"><span className="brand-mark" aria-hidden="true">B</span><span>BẾP HỘI <small>QUẢN TRỊ</small></span></Link><Link className="admin-back-link" to="/" target="_blank" rel="noreferrer">Xem website <span aria-hidden="true">↗</span></Link></header>
-    <div className="admin-account"><span>{user?.email}{user?.role ? ` · ${user.role}` : ''}</span><button type="button" onClick={async () => { const error = await logout(); navigate(error ? '/login?logout=failed' : '/'); }}>Đăng xuất</button></div>
+    <div className="admin-account"><span>{user?.email}{user?.role ? ` · ${user.role}` : ''}</span><LogoutButton /></div>
     <DevRoleSetter user={user} />
     <div className="admin-frame"><aside className="admin-sidebar" aria-label="Điều hướng quản trị"><p className="admin-sidebar-label">NỘI DUNG NHÀ HÀNG</p>
       <NavLink end className={`admin-nav-link ${location.pathname === '/admin' ? 'is-current' : ''}`} to="/admin"><span aria-hidden="true">⌂</span> Tổng quan</NavLink>

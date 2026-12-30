@@ -1,4 +1,5 @@
 import React from 'react';
+import { MfaCodeField } from './mfa-code-field.jsx';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { authApi } from './api.js';
 import { useAuth } from './context.jsx';
@@ -566,7 +567,7 @@ export function LoginPage() {
   return <AuthFrame variant="login" title="Đăng nhập" intro="Đăng nhập để tiếp tục.">
     {mfaChallenge && <form className="auth-form" onSubmit={submitMfa}>
       <p className="auth-intro">Mật khẩu đã được xác minh. Quyền truy cập chỉ được cấp sau khi mã xác thực hợp lệ.</p>
-      <div className="auth-field"><label htmlFor="login-mfa-code">Mã ứng dụng xác thực hoặc mã khôi phục</label><input id="login-mfa-code" name="code" type="text" inputMode="text" autoComplete="one-time-code" autoFocus required maxLength="40" value={mfaCode} onChange={(event) => setMfaCode(event.target.value)} aria-describedby="login-mfa-help" /></div>
+      <MfaCodeField code={mfaCode} setCode={setMfaCode} disabled={mfaBusy} autoFocus describedBy="login-mfa-help" />
       <small id="login-mfa-help" className="auth-help">Mã xác thực đổi sau mỗi 30 giây và chỉ dùng được một lần. Nếu mã không hợp lệ, hãy bật ngày giờ tự động trên thiết bị có ứng dụng xác thực rồi thử mã mới. Bạn cũng có thể dùng mã khôi phục chưa sử dụng.</small>
       <Message error={mfaError} />
       <SubmitButton busy={mfaBusy}>Xác minh và đăng nhập</SubmitButton>

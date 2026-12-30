@@ -296,7 +296,7 @@ function createAuthHandlers({ services, tokenSessions, mfa, jwtConfig, csrfSecre
       const cookieName = getCookieNames(secureCookies).refresh;
       const rawRefresh = parseCookies(req.headers.cookie).get(cookieName);
       try {
-        const sessionId = rawRefresh ? await tokenSessions.findSessionForRefreshToken(rawRefresh) : null;
+        const sessionId = (rawRefresh ? await tokenSessions.findSessionForRefreshToken(rawRefresh) : null) || claims?.sid;
         if (sessionId) await tokenSessions.revokeSession(sessionId, 'LOGOUT');
       } catch (error) {
         logFailure('logout', error);
