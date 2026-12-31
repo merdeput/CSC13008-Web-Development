@@ -67,12 +67,15 @@ The React SPA keeps its 15-minute access JWT in memory. Admin APIs authenticate 
 
 | `mode` | Search behavior |
 | --- | --- |
-| `basic` | Case-insensitive literal substring in dish names; blank `q` lists dishes. |
+| `combined` (default) | Accent-insensitive full-text search over names, descriptions, and ingredients, with fuzzy matching for typos. Stronger name matches rank first; blank `q` lists dishes. Shown as “Thông minh” in the menu UI. |
+| `basic` | Case- and accent-insensitive literal substring in dish names; blank `q` lists dishes. |
 | `advanced` | The same name search plus optional `categoryId`, `minPrice`, `maxPrice`, and `available=true/false`, combined with AND. Blank `q` omits the name condition. |
-| `fulltext` | PostgreSQL `simple` full-text search over dish name and description. A nonempty `q` is required. |
-| `fuzzy` | `pg_trgm` dish-name similarity at threshold 0.3, set inside the query transaction. A nonempty `q` is required. |
+| `fulltext` | PostgreSQL accent-insensitive full-text search over dish name and description. A nonempty `q` is required. |
+| `fuzzy` | Accent-insensitive `pg_trgm` dish-name similarity at threshold 0.3, set inside the query transaction. A nonempty `q` is required. |
 
-The menu UI sends a named mode. Omitting `mode` preserves the earlier combined full-text/fuzzy search for existing API links. All four named modes search the published dish collection before server-side pagination and return `items`, `total`, `page`, `pageSize`, and `pageCount`. Search results in `fulltext` and `fuzzy` order by score descending, then dish ID ascending. Invalid advanced filters and blank full-text/fuzzy queries return `VALIDATION_FAILED`.
+The menu UI and API default to `combined`; explicit mode selections remain available. All modes search the published dish collection before server-side pagination and return `items`, `total`, `page`, `pageSize`, and `pageCount`. Search results in `fulltext` and `fuzzy` order by score descending, then dish ID ascending. Invalid advanced filters and blank full-text/fuzzy queries return `VALIDATION_FAILED`.
+
+Read-only search integration checks use the seeded “Phở đặc biệt” dish. With the API running, set `MENU_SEARCH_TEST_URL=http://localhost:3000` and run `node --test tests/menu-search.integration.test.js`. Without that variable, these checks are skipped.
 
 Admin endpoints are under `/api/admin` and cover the dashboard, dishes, categories, chefs, ingredients, and reservations. They require a valid authenticated session cookie. The backend checks the user's active status and session on each request. Active verified viewer, editor, and admin accounts can use the admin UI; the server loads role and account status from the database for each protected request. Categories support `GET`, `POST`, `PATCH /:id`, and `DELETE /:id`; categories assigned to a dish cannot be deleted. CORS uses `CLIENT_ORIGIN`, defaulting to `http://localhost:5173`.
 

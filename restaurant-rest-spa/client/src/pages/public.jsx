@@ -44,7 +44,7 @@ function HoverText({ children }) {
 
 function MenuPage() {
   const [params, setParams] = useSearchParams();
-  const searchMode = ['basic', 'advanced', 'fulltext', 'fuzzy'].includes(params.get('mode')) ? params.get('mode') : 'basic';
+  const searchMode = ['combined', 'basic', 'advanced', 'fulltext', 'fuzzy'].includes(params.get('mode')) ? params.get('mode') : 'combined';
   const awaitingQuery = (searchMode === 'fulltext' || searchMode === 'fuzzy') && !params.get('q')?.trim();
   const paginationMode = ['pages', 'load-more', 'infinite'].includes(params.get('view')) ? params.get('view') : 'pages';
   const [settingsOpen, setSettingsOpen] = React.useState(false);
@@ -219,6 +219,7 @@ function MenuPage() {
       <form className="menu-search" onSubmit={submit} role="search" key={`${searchMode}|${params.get('q') || ''}|${categoryId}|${params.get('minPrice') || ''}|${params.get('maxPrice') || ''}|${params.get('available') || ''}|${menuState.categories.length}`}>
         <label className="menu-search-mode" htmlFor="menu-search-mode">Kiểu tìm kiếm
           <select id="menu-search-mode" value={searchMode} onChange={changeSearchMode}>
+            <option value="combined">Thông minh</option>
             <option value="basic">Cơ bản</option>
             <option value="advanced">Nâng cao</option>
             <option value="fulltext">Toàn văn</option>
@@ -266,7 +267,12 @@ function ReservationPage() {
   const [fieldErrors, setFieldErrors] = React.useState({});
   const [success, setSuccess] = React.useState('');
   function clearReservationFieldError(field) {
-    setFieldErrors((old) => clearFieldError(old, field));
+    setFieldErrors((old) => {
+      if (!Object.hasOwn(old, field)) return old;
+      const next = { ...old };
+      delete next[field];
+      return next;
+    });
     setError('');
   }
   async function submit(event) {

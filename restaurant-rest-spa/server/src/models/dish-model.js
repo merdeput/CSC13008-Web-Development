@@ -47,7 +47,7 @@ async function listPublicSearchMode(db, { mode, categoryId, q, minPrice, maxPric
   if (mode === 'basic' || mode === 'advanced') {
     const predicates = [Prisma.sql`d."isPublished" = true`];
     if (categoryId) predicates.push(Prisma.sql`d."categoryId" = CAST(${categoryId} AS uuid)`);
-    if (q) predicates.push(Prisma.sql`POSITION(lower(${q}) IN lower(d."name")) > 0`);
+    if (q) predicates.push(Prisma.sql`POSITION(lower(extensions.unaccent(${q})) IN lower(extensions.unaccent(d."name"))) > 0`);
     if (mode === 'advanced') {
       if (minPrice !== undefined) predicates.push(Prisma.sql`d."price" >= CAST(${minPrice} AS numeric)`);
       if (maxPrice !== undefined) predicates.push(Prisma.sql`d."price" <= CAST(${maxPrice} AS numeric)`);
@@ -73,16 +73,16 @@ async function listPublicSearchMode(db, { mode, categoryId, q, minPrice, maxPric
   if (mode === 'fulltext') {
     const rows = await db.$queryRaw`
       WITH terms AS (
-        SELECT websearch_to_tsquery('simple', ${q}) AS query
+        SELECT websearch_to_tsquery('public.menu_search_unaccent', ${q}) AS query
       ), matches AS MATERIALIZED (
         SELECT d."id",
           ts_rank_cd(
-            to_tsvector('simple', COALESCE(d."name", '') || ' ' || COALESCE(d."description", '')),
+            to_tsvector('public.menu_search_unaccent', COALESCE(d."name", '') || ' ' || COALESCE(d."description", '')),
             terms.query
           ) AS score
         FROM "Dish" AS d CROSS JOIN terms
         WHERE d."isPublished" = true ${categoryClause}
-          AND to_tsvector('simple', COALESCE(d."name", '') || ' ' || COALESCE(d."description", '')) @@ terms.query
+          AND to_tsvector('public.menu_search_unaccent', COALESCE(d."name", '') || ' ' || COALESCE(d."description", '')) @@ terms.query
       ), total AS (
         SELECT COUNT(*) AS total FROM matches
       ), page AS (
@@ -101,10 +101,10 @@ async function listPublicSearchMode(db, { mode, categoryId, q, minPrice, maxPric
     await transaction.$executeRawUnsafe('SET LOCAL pg_trgm.similarity_threshold = 0.3');
     const rows = await transaction.$queryRaw`
       WITH matches AS MATERIALIZED (
-        SELECT d."id", extensions.similarity(d."name", ${q}) AS score
+        SELECT d."id", extensions.similarity(extensions.unaccent(d."name"), extensions.unaccent(${q})) AS score
         FROM "Dish" AS d
         WHERE d."isPublished" = true ${categoryClause}
-          AND d."name" OPERATOR(extensions.%) ${q}
+          AND extensions.unaccent(d."name") OPERATOR(extensions.%) extensions.unaccent(${q})
       ), total AS (
         SELECT COUNT(*) AS total FROM matches
       ), page AS (

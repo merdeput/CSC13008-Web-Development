@@ -14,7 +14,7 @@ before(async () => {
   const result = await build({
     stdin: {
       contents: `export { ProtectedRoute } from './auth/route-guards.jsx';
-        export { MissingPage } from './pages/public.jsx';
+        export { MissingPage, MenuPage, ReservationPage } from './pages/public.jsx';
         export { AdminList } from './pages/admin/list.jsx';
         export { PublicShell, AdminShell } from './layouts.jsx';
         export { TotpCodeField, MfaCodeField } from './auth/mfa-code-field.jsx';`,
@@ -48,6 +48,56 @@ before(async () => {
 function render(Component, props = {}, path = '/') {
   return renderToStaticMarkup(React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(Component, props)));
 }
+
+test('menu defaults to combined search and preserves explicit search modes', () => {
+  for (const path of ['/menu', '/menu?q=pho', '/menu?mode=combined&q=pho', '/menu?mode=invalid']) {
+    assert.match(render(components.MenuPage, {}, path), /<option value="combined" selected="">Thông minh<\/option>/);
+  }
+  for (const mode of ['basic', 'advanced', 'fulltext', 'fuzzy']) {
+    assert.match(render(components.MenuPage, {}, `/menu?mode=${mode}&q=pho`), new RegExp(`<option value="${mode}" selected="">`));
+  }
+});
+
+test('typing in every reservation field clears only its error without crashing', () => {
+  const originalUseState = React.useState;
+  const fields = ['customerName', 'phone', 'email', 'date', 'time', 'guestCount', 'customerNote'];
+  let state;
+  let cursor;
+  React.useState = () => {
+    const index = cursor++;
+    return [state[index], (value) => {
+      state[index] = typeof value === 'function' ? value(state[index]) : value;
+    }];
+  };
+  function controls(node, result = new Map()) {
+    if (!React.isValidElement(node)) return result;
+    if (node.type === 'input' || node.type === 'textarea') result.set(node.props.name, node);
+    React.Children.forEach(node.props.children, child => controls(child, result));
+    return result;
+  }
+  function renderForm() {
+    cursor = 0;
+    return controls(components.ReservationPage());
+  }
+  try {
+    for (const field of fields) {
+      for (const hasErrors of [false, true]) {
+        const errors = hasErrors ? Object.fromEntries(fields.map(name => [name, `Invalid ${name}`])) : {};
+        state = [false, hasErrors ? 'Check the form' : '', errors, ''];
+        const input = renderForm().get(field);
+        assert.equal(input.props['aria-invalid'], hasErrors);
+        assert.doesNotThrow(() => input.props.onChange({ target: { value: 'Updated value' } }), field);
+        assert.equal(state[1], '');
+        assert.deepEqual(state[2], Object.fromEntries(Object.entries(errors).filter(([name]) => name !== field)));
+        const updatedInput = renderForm().get(field);
+        assert.equal(updatedInput.props['aria-invalid'], false);
+        assert.equal(updatedInput.props['aria-describedby'], undefined);
+      }
+    }
+  } finally {
+    React.useState = originalUseState;
+  }
+});
 
 test('dishes page renders its category manager and records for every permitted role', () => {
   for (const role of ['viewer', 'editor', 'admin']) {
